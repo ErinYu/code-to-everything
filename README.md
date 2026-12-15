@@ -27,6 +27,14 @@ At the original speed, a cart reaches a marker at tick 12 and a bell rings. Did 
 
 The [data guide](docs/data.md) describes the public split and file hashes. The [experiment protocol](docs/experiments.md) defines H1–H3, matching, denominators and missing data. The [paper source](paper/main.tex) discusses the survey and the design.
 
+## Code2Everything in Harbor
+
+[Download the complete Harbor benchmark (ZIP)](output/harbor/code2everything-v0.2.zip?raw=1). Open `INDEX.md` after extraction to browse all 234 tasks by track, seed and evidence condition.
+
+The [Harbor guide](docs/harbor.md) explains the seven tracks, their seeds, and the scoring contract. Inspect the [taxonomy](data/code2everything/taxonomy.json), [54 seeds](data/code2everything/seeds), [234 queries](data/code2everything/queries.jsonl) and [matching rubrics](data/code2everything/rubrics.jsonl).
+
+Run `make harbor` for a self-contained local dataset in `output/harbor/tasks/` and a portable `output/harbor/code2everything-v0.2.zip`. Use `make harbor-check` with Docker to replay all reference solutions and negative controls. The agent receives only the instruction and environment. Keep the catalog, solutions and verifiers on the evaluator side.
+
 ## Run locally
 
 Use Python 3.11+ on macOS or Linux and a running Docker engine for Python submissions. From the repository root:

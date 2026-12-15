@@ -1,10 +1,21 @@
 PYTHON ?= python3
+.DEFAULT_GOAL := setup
 PY = .venv/bin/python
 RUN ?= runs/pilot
 PROFILE ?= pilot
 TECTONIC_FLAGS ?= --only-cached
 
-.PHONY: setup data image check smoke plan report calibrate paper
+.PHONY: setup data image check smoke plan report calibrate paper harbor harbor-check harbor-schema
+
+harbor:
+	$(PYTHON) -B -m benchmark.harbor_export build
+
+harbor-check:
+	$(PYTHON) -B -m benchmark.harbor_export check
+	$(PYTHON) -B -m benchmark.harbor_export.controls
+
+harbor-schema:
+	$(PYTHON) -B -m benchmark.harbor_export.schema
 
 setup:
 	$(PYTHON) -m venv .venv

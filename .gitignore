@@ -17,5 +17,7 @@ paper/*.out
 paper/*.toc
 paper/*.pdf
 output/pdf/
+output/harbor/
+jobs/
 tmp/
 HANDOFF.md

@@ -1,0 +1,69 @@
+{
+  "version": "toe-v0.2-harbor-1",
+  "split": "public_dev",
+  "source": "TOE v0.2, synthetic mechanisms and public development configurations",
+  "unit": "One instruction and one frozen submission. A seed is a mechanism in a target medium or a pair of observationally matched worlds.",
+  "tracks": {
+    "image": {
+      "capability": "Encode timed events as spatial marks",
+      "artifact": "score.png",
+      "families": ["bounce", "rotor", "musicbox"],
+      "groups": ["image"]
+    },
+    "video": {
+      "capability": "Synthesize a trajectory and mark discrete events on the correct frames",
+      "artifact": "frames/000.png through frames/071.png",
+      "families": ["bounce", "rotor", "musicbox"],
+      "groups": ["video"]
+    },
+    "audio": {
+      "capability": "Synthesize clean tones with the requested timing and pitch",
+      "artifact": "sound.wav",
+      "families": ["bounce", "rotor", "musicbox"],
+      "groups": ["audio"]
+    },
+    "joint": {
+      "capability": "Bind the same event across an image, a video and a waveform",
+      "artifact": "score.png, frames/*.png and sound.wav",
+      "families": ["bounce", "rotor", "musicbox"],
+      "groups": ["image", "video", "audio", "sync"]
+    },
+    "voxel": {
+      "capability": "Construct parametric solids under dimensional constraints",
+      "artifact": "solid.npy",
+      "families": ["sleeve", "stairs", "arch"],
+      "groups": ["voxel"]
+    },
+    "control": {
+      "capability": "Plan and act from interactive observations under movement constraints",
+      "artifact": "one action per observation on stdout",
+      "families": ["courier", "slider", "keydoor"],
+      "groups": ["control"]
+    },
+    "pairs": {
+      "capability": "Infer a reusable rule from evidence and preserve an independent output under edits",
+      "artifact": "two bounded integer expressions in answer.json",
+      "families": ["bell", "chart", "sleeve"],
+      "groups": ["pairs"]
+    }
+  },
+  "axes": {
+    "outputs": {
+      "base": "nominal inputs",
+      "A": "vary only the first field",
+      "B": "vary only the second field",
+      "AB": "vary both fields"
+    },
+    "pairs": {
+      "base": "one shared preview",
+      "placebo": "a second observation that leaves the rules indistinguishable",
+      "diagnostic": "a second observation that distinguishes the rules",
+      "stated": "explicit identification of the governing rule"
+    }
+  },
+  "hypotheses": {
+    "H1": "Compare output tracks with independent coding ability across matched models.",
+    "H2": "Compare preview with edited performance and contrast evidence conditions for paired rules.",
+    "H3": "Reserve whole mechanisms across tracks. No public seed is an unseen-family holdout."
+  }
+}

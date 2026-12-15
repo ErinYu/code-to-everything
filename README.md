@@ -1,6 +1,6 @@
 # Code to Everything
 
-> **Status: hypothesis-first research draft.** The conclusions below state what we expect to find, not what we have measured. We will revise them once real-model evaluations are complete.
+> **Research draft.** The three conclusions below are hypotheses. The public v0.2 development set supports implementation checks and pilot comparisons. We reserve the paper's outcome tables for reviewed experiments.
 
 ## Working Conclusions
 
@@ -18,8 +18,53 @@ Reinforcement learning with execution feedback teaches models to write, test, an
 
 ## TOE-Bench
 
-TOE-Bench evaluates a model-generated program beyond its first output. It tests whether the program still behaves correctly after a targeted change, preserves behavior that was not meant to change, and can be reused under a new condition. It also asks when editing an existing program is more effective than regenerating one from scratch.
+At the original speed, a cart reaches a marker at tick 12 and a bell rings. Did a timer trigger it, or did it ring because the cart reached the marker? Doubling the speed makes the difference observable. TOE-Bench asks a model to submit one program, freezes the source, and checks what happens when a consumer changes its inputs.
+
+| Public development set | Unit | What changes |
+| --- | --- | --- |
+| Outputs | 18 Python tasks across image, video, audio, joint media, voxel geometry and interactive control | 716 configurations vary two input fields separately and together |
+| Rule pairs | 36 pairs across bell, chart and sleeve | Four evidence conditions yield 216 distinct prompts. Each program is tested on edits, preservation and inverse use. |
+
+The [data guide](docs/data.md) describes the public split and file hashes. The [experiment protocol](docs/experiments.md) defines H1–H3, matching, denominators and missing data. The [paper source](paper/main.tex) discusses the survey and the design.
+
+## Run locally
+
+Use Python 3.11+ on macOS or Linux and a running Docker engine for Python submissions. From the repository root:
+
+```sh
+make setup
+make check
+make image
+make smoke
+make plan
+```
+
+`make check` is offline after setup. It checks the versioned inputs, original paired controls and in-memory H1–H3 fixtures. `make smoke` also runs a reference and negative controls in disposable containers. `make plan` shows planned completions before retries. Rebuild the public inputs with `make data`.
+
+### Model pilot
+
+Only the command with `--live` can spend API credits. Set `DEEPSEEK_API_KEY` in the shell before using it. The default two-model pilot requests up to 108 completions. Each model submits one program per output template and 36 responses for six pairs. The scorer expands those submissions to 72 output trials and 48 member checks per model.
+
+```sh
+.venv/bin/python -m benchmark.run --directory runs/pilot --profile pilot --rule-tokens 256 --rule-format original --live
+.venv/bin/python -m benchmark.grid runs/pilot --model deepseek-flash
+.venv/bin/python -m benchmark.grid runs/pilot --model deepseek-v4-pro
+make report
+```
+
+The grid commands are optional offline sweeps. They evaluate the same programs on every configuration. `make report` validates the local ledger and writes `runs/pilot/report.md` and `runs/pilot/report.json`. Keep generated submissions and run logs out of version control. See the [runner guide](docs/running.md) for custom models, offline rescoring, costs and controls.
+
+### All 36 rule pairs
+
+New rule runs use a 1,024-token cap and a shared ASCII JSON array instruction. The pilot above retains the earlier protocol. Run both models on all four evidence conditions without Docker:
+
+```sh
+.venv/bin/python -m benchmark.run --profile full --suite pairs --directory runs/pairs-full --rule-tokens 1024 --rule-format array --workers 4 --live
+make report RUN=runs/pairs-full
+```
 
 ## Experimental Evidence
 
-Real-model results, baselines, and reproducibility details will be added here. No model rankings or effect sizes are claimed in this draft.
+H1 requires independent coding scores and a matched model panel. H2 can be evaluated on frozen programs from the public pilot. H3 needs a matched training comparison and sealed task families. The analyzer leaves unavailable estimates null.
+
+Build the English manuscript with `make paper` and Tectonic. On a fresh machine run `make paper TECTONIC_FLAGS=` once to fetch missing TeX resources. The compiled draft is written to `output/pdf/code-to-everything.pdf`.

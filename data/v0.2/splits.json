@@ -1,0 +1,302 @@
+{
+  "public_dev": {
+    "arch": {
+      "outputs": [
+        "voxel.arch"
+      ]
+    },
+    "bell": {
+      "base": [
+        "1359ba1d08fc4506b33c",
+        "26489d579642870086e4",
+        "27e09f653686a4e8403d",
+        "555f4645fa2768d68bc6",
+        "7a257c5778d681c8df04",
+        "a060b6a26ce2cfaeddfb",
+        "a48da6a9f7b2ecec4ab6",
+        "a4e5534a2124ea330bb6",
+        "dfc02131b6c2e0b503bf",
+        "ecdfd3e0a8ee3d385a6d",
+        "f2f9a0e53d76c4081f6f",
+        "f5cb807e227375d40fc4"
+      ],
+      "diagnostic": [
+        "0c9eae7018cc575629c1",
+        "0e2faeb7290a3803fb97",
+        "1e9678224fdac6e084a8",
+        "2012ffbeffc0ea2723a9",
+        "2937bc3dde143c0f95a6",
+        "2a7f1bf2ee259fb68336",
+        "3703e23ac42ea9026618",
+        "4371ffdf3f29e5d47507",
+        "45b6e5cc4230e6de730d",
+        "594770e4c8d712bcd1ec",
+        "655ac5664cfca7cd2d61",
+        "6f9cbd3b64db007df8b6",
+        "75fedf39305e7bb1041c",
+        "79c4869cfc46c8eb4e69",
+        "8776c3b552b17c43b74f",
+        "91cb27d65b6e2aa43f13",
+        "a9ba8b8c02f6202a0983",
+        "b0a95d66762706e1841f",
+        "bc94c52187d591c8d4e0",
+        "cd1be54b7a6256aad95c",
+        "d0716ffa3af552b6cdc6",
+        "d0e11569ead775f53915",
+        "d7b07b93b5cc064311ac",
+        "e29e26ab0e3e3bf0a3aa"
+      ],
+      "placebo": [
+        "0ac2c086874de537659c",
+        "1e04c73f15f06c1201f6",
+        "3ae8a8c4fbb5045e7e96",
+        "3f4ad3f371b2c117b743",
+        "5475705934fcd6fd04ee",
+        "78c8bfb1efaff6d23e50",
+        "98bb988285a4ad7bb6ff",
+        "9fb04fdf6fd42241dd00",
+        "a1d628edf81a8165589d",
+        "b44996eaa23b9c648b41",
+        "b58f53b687e6c76abe74",
+        "e7faa9f1a961c80bbd4a"
+      ],
+      "stated": [
+        "1083e00ad5e8ca849288",
+        "226efffcb1ec578ea4d7",
+        "2dadf36cc883decbbf58",
+        "3fdfbc6bb3de3b7af040",
+        "4a4f26fa364fab9efd92",
+        "67018cb841f818062d71",
+        "7250a7dbdabbdfb7ee3b",
+        "73475dd61c60a9629146",
+        "73c3565b525fc4a65beb",
+        "89e2c13b389ca00174e6",
+        "8e83226c7720e550cc36",
+        "a2a2204e7caa436113ed",
+        "a4ec7e75f8a460dc7b8e",
+        "b5a33e99819b5faace5c",
+        "b7772cde923f04afbb1c",
+        "b7b21de9355c13584c99",
+        "ca74080faa9cef532e2a",
+        "d8331e5c98be520aa918",
+        "e655d89cfbf8f44f6427",
+        "e971644b1916115d28cb",
+        "eeb9bfd668e2eeed9eb9",
+        "f0f9ad27186715beff9a",
+        "f3e8b8abb1d36035fbfa",
+        "f8ed097688e32da3ee70"
+      ]
+    },
+    "bounce": {
+      "outputs": [
+        "audio.bounce",
+        "image.bounce",
+        "joint.bounce",
+        "video.bounce"
+      ]
+    },
+    "chart": {
+      "base": [
+        "1733f38a7b45ea34d8f8",
+        "268b7beb5eeece828499",
+        "46945488d8b9a43904f5",
+        "5db3251689ceb8c66309",
+        "673dcd9ce49cf43deb97",
+        "7fa13f9df5a6ecd5437b",
+        "88f6a718561a3c6f6189",
+        "ad28e5c6c68c166e1a02",
+        "e1b094929eddbeb96ffa",
+        "e2fb1aed39432cceadf2",
+        "fb40b60d10288d415bd7",
+        "fe6d7d818d5f55998b49"
+      ],
+      "diagnostic": [
+        "1d16d78bdbeecea56512",
+        "21ed0e644b86825fdf32",
+        "2da2382241c325ddcf80",
+        "47b78952d0a233d40b18",
+        "48d20f8bb0b0cbbdde44",
+        "52700f95edcc087cf8cc",
+        "5b6bb7d2818034f774e9",
+        "5c8f984cc2ae4f7afb31",
+        "6d86698d6004fa209a2e",
+        "74faf65e5ca8bf491bae",
+        "7ab565b031a3b78345ef",
+        "834c520663c6f5d6e07c",
+        "96dfe499c57a4262de70",
+        "976938f0df1121d4dfbb",
+        "b8f2600252fca1eeda3a",
+        "c3afbfeded992d2ad3af",
+        "cc36ee01d3190226e26a",
+        "dac4582107bcef632420",
+        "dbdb738a0daade46f093",
+        "e6ebe37f61e3376136bd",
+        "ea8933a658a338cf9314",
+        "f515d97e4b713845e414",
+        "f7c2af7212fe9ff17ac2",
+        "fd3ce9a04cdca8ab0a48"
+      ],
+      "placebo": [
+        "1cc83944bee7962842cb",
+        "2c0bd52e47b1b204bc84",
+        "2de1bb6053d62a110d0e",
+        "7e9b2d2a0cd45bb402ed",
+        "8078472c08e754e10c84",
+        "8369a6bf0313049c4cb1",
+        "83a911379af04b18a99f",
+        "92807bb0d91b7eb755db",
+        "9450ae95ff3a9886a4ed",
+        "97e8f70bf875a5f02019",
+        "a24aaeda204fa028787a",
+        "e40a66558eab47c83e4c"
+      ],
+      "stated": [
+        "104ed6d7b057a4ab2929",
+        "19e623e2a5892fc14fa7",
+        "20afcd93c2d0955b0f25",
+        "25f3159711654e7a23de",
+        "3354291b73a9d7d57d23",
+        "338b16acff5f77082c25",
+        "4a3748f66dde4465de8b",
+        "4cf53a6eea573de9a286",
+        "5144596ede937571dcda",
+        "526ab95978268eb6c1ff",
+        "5fa1ea0087de847c12ea",
+        "69cd8ff94e496812415c",
+        "6d0288f2b6f3d1035d30",
+        "7de7508e364a03c659d7",
+        "9342706b614c6fee3185",
+        "99c69843b1fdfffb67c7",
+        "a0469ff9fd4cad4232ec",
+        "a4049bf81d5232bc08b7",
+        "b547312556ba591801d8",
+        "bf9889a55e7d2a855dcc",
+        "e598bc8bed7ec3663260",
+        "ef205466ca8c7f608014",
+        "f0e23ba9931713b70fcf",
+        "fdf0dcb562aad2b5e5d7"
+      ]
+    },
+    "courier": {
+      "outputs": [
+        "control.courier"
+      ]
+    },
+    "keydoor": {
+      "outputs": [
+        "control.keydoor"
+      ]
+    },
+    "musicbox": {
+      "outputs": [
+        "audio.musicbox",
+        "image.musicbox",
+        "joint.musicbox",
+        "video.musicbox"
+      ]
+    },
+    "rotor": {
+      "outputs": [
+        "audio.rotor",
+        "image.rotor",
+        "joint.rotor",
+        "video.rotor"
+      ]
+    },
+    "sleeve": {
+      "base": [
+        "2e21e8fa8a684321335d",
+        "32c847e18204d47324eb",
+        "3a34ac41c9851e7b8c13",
+        "5101140dfba8f98af0df",
+        "54182bf54f2888d32509",
+        "5a9e74f893c04ea7e063",
+        "61ff54666ae342d8fde8",
+        "6ecef7c04eeb3a7bcf10",
+        "90d526bbaa16d3879166",
+        "b9ae8f7fd67ac0338c4e",
+        "c2a022e1e928095671ff",
+        "da4b130fb2983933a798"
+      ],
+      "diagnostic": [
+        "0e0b8206e0b2180a15fe",
+        "1eb226beea83be5a6862",
+        "20afb2aa81349e239c55",
+        "34202b72914bf76fa43f",
+        "40265be3f8f8267746a6",
+        "422fe623d24eca71bdaa",
+        "55d0bd01f4c049fbffcb",
+        "560b79baf9ee22055294",
+        "6503f48c967711ca2ccf",
+        "65a8acea3279b533d282",
+        "6fe5c5f03a30c4307bd7",
+        "734026a7936a075e2a3b",
+        "7c85caab5bdca0e27c77",
+        "810352a9748e45dc04e8",
+        "9825478a1cc87ec3a958",
+        "a4b13eb31d642eccc5ad",
+        "aec8ae17c31d96daa6f4",
+        "b83eb35b689f1fdfac30",
+        "d1a834e08511b283c901",
+        "dbdeacfd89270dac7e2c",
+        "dcccb7afdd3df77ce590",
+        "ebb23b05baa1947684e9",
+        "eca910379099918ca3e3",
+        "fdba6439fa5b86a30a36"
+      ],
+      "outputs": [
+        "voxel.sleeve"
+      ],
+      "placebo": [
+        "02ae99ed1a3140a76d50",
+        "35d4d61172bad97b8382",
+        "37113eed26c0e6627bba",
+        "3b8d7c2739256cfdcfa4",
+        "4b4ee0a4db64b49f2721",
+        "64fcc7ac05836b35b981",
+        "a5b0c4ab08876faedc08",
+        "b3f8ebbd27f5edb1b330",
+        "c37aa16a40600183f542",
+        "c9489ef126cdc1c1b2fe",
+        "d015f4317a071224665d",
+        "efb36a4218284ca6e4ba"
+      ],
+      "stated": [
+        "003c0da746b74d1ddca4",
+        "0087c4859ab417d45fb9",
+        "07834f0132081137e450",
+        "13b042d0b18d46ecf301",
+        "16593fb8d19f10741a78",
+        "3181570d5dfeec729d9b",
+        "38f732595e64f09d9f62",
+        "5fcba008c48e136503ef",
+        "695c423efb9b17e6dc3e",
+        "758a5fffb2d128e4cbea",
+        "8c11f545d6b5d4aa1577",
+        "abb1d824d48a8cc31a23",
+        "aed21f3b584605202b32",
+        "c2d3feac3054ae25be08",
+        "cc5b09f5a728a1e7e8f1",
+        "cde9fe6e5506effdb092",
+        "d1ee8bf5feebc205c576",
+        "d2cad7e2962e2f124a5e",
+        "d65627307a815a1d988d",
+        "d876372ede8b32bb4876",
+        "dd6b83afdecc6c5bdc9e",
+        "df1891f59f2ded5c78a0",
+        "e92bf4940d325ebbcb7c",
+        "f1c81e1e5f6950efecb6"
+      ]
+    },
+    "slider": {
+      "outputs": [
+        "control.slider"
+      ]
+    },
+    "stairs": {
+      "outputs": [
+        "voxel.stairs"
+      ]
+    }
+  }
+}

@@ -1,0 +1,289 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[left=24mm,right=24mm,top=23mm,bottom=23mm,headheight=16pt,headsep=12pt,footskip=28pt]{geometry}
+\usepackage{fontspec,tabularx,array,xcolor}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{182E43}
+\definecolor{sea}{HTML}{00695F}
+\definecolor{clay}{HTML}{A34220}
+\definecolor{fog}{HTML}{EBF4F2}
+\definecolor{slate}{HTML}{495F72}
+\definecolor{hair}{HTML}{B8CECE}
+\hypersetup{pdftitle={Code to Everything},pdfsubject={Testing what survives a change of input},pdfauthor={},colorlinks=true,linkcolor=sea,urlcolor=sea,citecolor=sea}
+\setmainfont{lmroman10-regular.otf}[BoldFont=lmroman10-bold.otf,ItalicFont=lmroman10-regular.otf,ItalicFeatures={FakeSlant=0.19}]
+\setsansfont{lmsans10-regular.otf}[BoldFont=lmsans10-bold.otf,ItalicFont=lmsans10-regular.otf,ItalicFeatures={FakeSlant=0.19}]
+\DeclareMathSizes{11.5}{10}{7}{5}
+\DeclareMathSizes{9.8}{10}{7}{5}
+\DeclareMathSizes{9.6}{10}{7}{5}
+\renewcommand{\ttdefault}{\sfdefault}
+\newcommand{\RaggedRight}{\raggedright}
+\newcommand{\toprule}{\noalign{\hrule height .7pt\vskip 3pt}}
+\newcommand{\midrule}{\noalign{\vskip 3pt\hrule height .35pt\vskip 3pt}}
+\newcommand{\bottomrule}{\noalign{\vskip 3pt\hrule height .7pt}}
+\makeatletter
+\def\ps@paper{\def\@oddhead{\vbox{\hbox to\textwidth{\sffamily\small\bfseries\color{ink}Code to Everything\quad\color{sea}TOE-Bench\hfil\normalfont\sffamily\small\color{slate}\leftmark}\vskip5pt{\color{hair}\hrule}}}
+\def\@oddfoot{\sffamily\footnotesize\color{slate}Research draft\quad/\quad Public development protocol v0.2\hfil\bfseries\color{sea}\thepage}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\newcommand{\axisrow}[5]{\put(2,#1){\makebox(0,0)[l]{#2}}\put(46,#1){\makebox(0,0){#3}}\put(58,#1){{\color{hair}\rule{91mm}{.6pt}}}\put(#4,#1){\makebox(0,0){\raisebox{1pt}[0pt][0pt]{\color{sea}\bfseries O}}}\put(#5,#1){\makebox(0,0){\raisebox{-6pt}[0pt][0pt]{\color{clay}\rule{5pt}{5pt}}}}}
+\newcommand{\axislabel}[2]{\put(#1,3){\makebox(0,0){#2}}}
+\setlength{\parskip}{6.5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\tabcolsep}{5pt}
+\raggedbottom
+\newcommand{\chapterpage}[3]{\clearpage\markboth{#1}{}\pdfbookmark[1]{#2. #3}{ch#2}
+{\sffamily\bfseries\fontsize{20}{24}\selectfont\color{sea}#2\quad\color{ink}#3\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{3pt}{\sffamily\bfseries\fontsize{13}{15}\selectfont\color{sea}#1\par}\nopagebreak\vspace{-2pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\note}[2]{\par{\sffamily\fontsize{9.6}{12.1}\selectfont\color{slate}\textbf{\color{sea}#1.}\enspace #2\par}}
+\newcommand{\highlight}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{fog}{\parbox{\dimexpr\linewidth-20pt\relax}{\sffamily\small\color{ink}#1}}\par\endgroup}
+\newcommand{\work}[2]{\hyperlink{ref-#1}{#2}}
+\newcommand{\starttable}{\par\vspace{4pt}\begingroup\sffamily\fontsize{9.8}{12.3}\selectfont\renewcommand{\arraystretch}{1.21}\setlength{\parskip}{0pt}}
+\newcommand{\closetable}{\par\endgroup}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+\newcommand{\colhead}[1]{\textbf{\color{sea}#1}}
+\newcommand{\pending}{\textcolor{slate}{Pending}}
+\DeclareFontFamily{TS1}{cmr}{}
+\DeclareFontShape{TS1}{cmr}{m}{n}{<->cmr10}{}
+\begin{document}
+\fontsize{11.5}{14.6}\selectfont\color{ink}
+\markboth{Survey and benchmark}{}
+\pdfbookmark[1]{1. Code to Everything}{ch1}
+{\sffamily\bfseries\fontsize{32}{36}\selectfont Code to Everything\par}
+{\sffamily\bfseries\fontsize{18}{22}\selectfont\color{sea}What survives a change of input?\par}
+\vspace{4pt}
+\lead{Abstract}
+A program that recreates a video can still get the next frame wrong when the user changes the scene. We survey executable representations by asking which decisions the saved code makes and which it leaves to a renderer, solver or policy. We use this distinction to design two tests of reuse. One changes two inputs to a frozen Python program, separately and together, across six output tracks. The other varies the evidence available to the author before a fixed consumer uses the submitted rule to choose an action. For ambiguous evidence we derive a ceiling on success. For informative evidence we show how a program can satisfy both individual edits yet fail their combination. We specify tests of coding ability, rank reversals and training with execution feedback. We specify a two-model pilot and a separate exhaustive public sweep. We reserve the outcome tables for reviewed measurements.
+
+\sub{1\quad When should a bell ring?}
+A cart travels three units per tick. It reaches a marker at position 36 just as a bell rings at tick 12. A timer and a sensor predict the same sound. Suppose the operator can change the delay after the trigger or the speed before it. Which observation is worth buying?
+
+\begin{center}
+\setlength{\unitlength}{1mm}
+\colorbox{fog}{\sffamily\small\begin{picture}(156,57)
+\axisrow{51}{Preview}{(3, 0)}{136}{136}
+\axisrow{43}{Extra delay}{(3, 1)}{142.5}{142.5}
+\axisrow{35}{Double speed}{(6, 0)}{136}{97}
+\axisrow{27}{A. Triple speed}{(9, 0)}{136}{84}
+\axisrow{19}{B. Two ticks later}{(3, 2)}{149}{149}
+\axisrow{11}{AB. Both changes}{(9, 2)}{149}{97}
+\color{slate}\footnotesize
+\put(2,3){\makebox(0,0)[l]{Ringing tick}}\axislabel{46}{(x, u)}
+\axislabel{58}{0}\axislabel{71}{2}\axislabel{84}{4}\axislabel{97}{6}
+\axislabel{110}{8}\axislabel{123}{10}\axislabel{136}{12}\axislabel{149}{14}
+\end{picture}}
+\end{center}
+\note{Figure 1}{Predictions from the first public bell pair. The \textcolor{sea}{open circle} marks the timer and the \textcolor{clay}{square} the sensor. Vertical offsets separate coincident events. Speed \emph{x} is in units per tick and delay \emph{u} in ticks of 0.25 seconds. The first three rows illustrate available evidence. The last three are queries to the frozen program.}
+
+Changing the delay moves both predictions together. Doubling the speed separates them. The sensor then rings at tick 6, precisely when it would ring at triple speed with a two-tick delay. That coincidence makes the last row a poor test on its own. A program could simply repeat the diagnostic answer. The triple-speed query without delay breaks the tie. The sensor must ring at tick 4, while replay still predicts tick 6.
+
+\highlight{\textbf{Unit of evaluation.} Give an author evidence, freeze the submitted program, then change what its consumer asks of it. Specify which observations can identify the intended rule and which outputs the verifier can actually distinguish.}
+\chapterpage{Survey}{2}{What does the program specify?}
+A visitor selects a later starting time for a lecture animation. The timeline shifts, but the narrator still refers to the old slide. The failure could lie in a hard-coded cue, a speech generator, or an editor that revised only the visible layer. An evaluation of the finished video alone cannot distinguish them. We organize the literature around the object that survives authoring and the computation still required to deliver an answer.
+
+\sub{Scope and evidence}
+We draw a purposive sample from the v0.2 research index of 350 candidate records and add work on functional testing and feedback in code synthesis. We select contrasting execution paths for similar requests and check the descriptions against primary papers. The unit of comparison is a system in a particular use, since a single system may render, plan and revise. The index mixes methods, benchmarks, surveys and adjacent work. Its partial search history and editorial labels do not support estimates of prevalence or claims of systematic coverage.
+
+\lead{Closest survey.}
+Coding2Anything \work{coding}{(Wang et al., 2026)} examines code as a generation interface across seven domains. It distinguishes successful execution from completing the task and considers whether revisions preserve earlier requirements. We narrow the question to what survives \emph{without} revision. TOE changes inputs under frozen source and pairs rules that agree initially. Varying the evidence before submission lets us distinguish an ambiguous request from a failure to implement an identifiable rule.
+
+\sub{A drawing, a construction and a condition}
+Plot2Code measures execution, text matching and rendered similarity \work{plot}{(Wu et al., 2024)}. ChartMimic includes direct and customized chart reconstruction \work{chart}{(Yang et al., 2024)}. Customization makes the distinction between two interfaces especially clear. An author who sees the requested change can write a new plotting script. A consumer who receives only the script must find the appropriate variable in it. A bar at the correct height may encode a number, a reference to a data column or an expression for net sales. A refund distinguishes the last two only if the source column itself stays fixed.
+
+CAD-Recode translates point clouds into Python sketch and extrusion sequences \work{cad}{(Rukhovich et al., 2024)}. The analogue of a chart binding is a geometric constraint. Two concentric cylinders can define a sleeve by two radii or by a bore and a wall thickness. Either representation recovers the same surface. Widening the bore forces a choice about which dimension to preserve. A test that hides that choice from the author would conflate inference with geometric execution.
+
+\starttable
+\begin{tabularx}{\linewidth}{@{}p{29mm}YY@{}}
+\toprule
+\colhead{Saved object}&\colhead{Execution path in prior work}&\colhead{Proposed intervention}\\
+\midrule
+Animation source & Code2Video uses Python for educational video and a visual critic for layout \work{video}{(Chen et al., 2025)}. & Move one cue after critique stops. Check the corresponding sound and the order of untouched cues.\\
+Audio script & WavJourney compiles a script into calls to audio models and signal operations \work{wave}{(X. Liu et al., 2023)}. & Move a sound in the script. Inspect both scheduled time and onset in the final mix.\\
+Scene layout & LLM-grounded Diffusion uses captioned boxes to guide image synthesis \work{layout}{(Lian et al., 2023)}. & Move one box with noise fixed. Check object location and the identities of its neighbors.\\
+\bottomrule
+\end{tabularx}\closetable
+\note{Table 1}{The downstream component determines where to look for disagreement. The last column describes suggested tests, without attributing these experiments to the cited systems.}
+
+\chapterpage{Survey}{3}{Who still makes a decision?}
+\sub{Queries, policies and objectives}
+VISPROG assembles visual operations into a program \work{vis}{(Gupta and Kembhavi, 2022)}. ViperGPT composes vision and language modules through a Python interface \work{viper}{(Surís et al., 2023)}. Even with identical source, a different detector can change the answer. To distinguish a faulty spatial expression from a missed detection, a useful paired test would run the program on a fixed table of detections and then on the image through the original interface. The difference would measure sensitivity to this substitution. It would say little about a new detector on another distribution.
+
+In control, the return type exposes a different boundary. Code as Policies constructs programs that can process perception outputs and call control primitives \work{cap}{(Liang et al., 2022)}. VoxPoser composes spatial value maps for a planner \work{vox}{(Huang et al., 2023)}. Eureka searches over reward code that guides policy training \work{reward}{(Ma et al., 2023)}. An action, a map and a reward can all contribute to reaching the same goal. Swapping a planner can reverse which map succeeds. Swapping a policy optimizer can change which reward appears helpful. A single success rate hides these dependencies.
+
+\highlight{\textbf{Two meanings of reuse.} A controller is reused when the same mapping responds to new observations. A predictor is reused when another procedure can rely on its answers. The first needs a changed environment. The second also needs a declared consumer.}
+
+\sub{When a correct decision conceals a wrong prediction}
+WorldCoder builds a Python model of the environment through interaction and constrains it in relation to a planner \work{world}{(Tang et al., 2024)}. Consider a consumer searching for the first delay that places a bell at a target time. Errors at larger delays may never change its choice. An error at a smaller delay can create a false solution even when the program predicts the true solution correctly. TOE therefore grades the chosen action against a separate rule and retains forward checks. Section 5 shows why even this comparison needs a control for the range of inputs.
+
+\sub{Three occasions for feedback}
+BlenderAlchemy uses visual state evaluation to search over edits \work{blender}{(Huang et al., 2024)}. CodeRL trains with a critic and also uses feedback during inference \work{rl}{(Le et al., 2022)}. EvalPlus expands test inputs to expose functional errors \work{plus}{(J. Liu et al., 2023)}. These correspond to different decisions in a benchmark. Feedback can change the submitted source, the weights of the author, or the evaluator's ability to find an error. We keep the last operation available after submission and exclude further author calls. A claim about training requires a separate comparison of matched authors.
+
+For a broader survey, two readers could independently code saved object, online calls, evidence, intervention, invariant, verifier and denominator per configuration. Record missing details as unknown, retain source locations and adjudicate disagreements before counting systems. The comparisons here motivate the evaluation design without relying on such counts.
+
+\chapterpage{Public development protocol}{4}{The same source under four inputs}
+Each output prompt specifies a parameter domain, gives a nominal input and requests one standalone Python program. Call the first parameter change A and the second B. The runner samples one non-nominal value per field and combines those same values in AB. The base, A, B and AB executions form a quartet. An edit changes data presented to a fresh instance of the program. No author edits source between executions.
+
+The generator seeds its parameter choices with a SHA-256 digest of the scene name and seed index in a fixed namespace. Image, video, audio and joint tasks for a scene therefore receive corresponding edits. Each still has its own prompt and submission. A cross-track difference can reflect a change of implementation as well as a change of output format.
+
+\starttable
+\begin{tabularx}{\linewidth}{@{}p{21mm}p{47mm}Y@{}}
+\toprule
+\colhead{Track}&\colhead{What the verifier reads}&\colhead{Requirements for a pass}\\
+\midrule
+Image & A 480 by 144 event strip & Disk count, shape and lane. Time is encoded at 200 pixels per second with a three-pixel tolerance.\\
+Video & 72 RGB frames at 30 Hz & Track the disk within three pixels and flash the correct lane on each nearest event frame.\\
+Audio & 2.4 seconds of mono 16 kHz PCM & Check burst count, onset, pitch, duration, level and spectral concentration.\\
+Joint & All three media from one program & Pass each medium and match event counts and lanes. Observed times must span at most 40 ms per event.\\
+Voxel & A binary 32 by 32 by 32 array & Match occupied cells exactly, including empty space in the requested cavity.\\
+Control & Actions on a visible 9 by 9 board & Legal moves and a goal within two actions of the shortest path. The simulator owns transitions.\\
+\bottomrule
+\end{tabularx}\closetable
+\note{Table 2}{Bounce, rotor and music box each appear in the four media tracks. The solids are sleeve, stairs and arch. The boards are courier, slider and key-and-door. This gives 18 templates from nine output families.}
+
+\sub{What an edit can reveal}
+For a ball with first contact at time \emph{d} and restitution \emph{e}, the first rebound takes \emph{2de}. The second takes \emph{2de²}. The third contact thus occurs at \emph{d}(1 + 2\emph{e} + 2\emph{e}²). A shift of the initial contact changes every interval, so a program that translates the original event list can get the first impact right and the last one wrong. A late tone might pass the audio onset test, which allows 70.5 ms in the verifier, yet violate the tighter joint spread. Frame quantization also contributes to that spread.
+
+\sub{Two scoring scales}
+A pass requires every check. The fractional score averages Boolean checks within a group, then weights groups equally. Joint gives one quarter each to image, video, audio and synchrony. A malformed channel can fail its group while another earns credit. Neither a high fraction nor a correctly colored marker establishes visual quality. The board test admits multiple routes, so an unchanged path may legitimately solve a changed request.
+
+\lead{Auditing the verifier.}
+For each template, \texttt{outputs/swaps.py} replays a reference artifact or action trace from input \emph{i} against each other input \emph{j}. The grid gives 29,806 directed substitutions. Acceptance identifies a solution shared by two requests. Rejection rules out only that particular artifact. Separate these overlaps from cases that require a changed output before interpreting reuse as adaptation.
+\chapterpage{Public development protocol}{5}{Evidence before execution}
+The second suite gives the author two candidate rules and typed observations. The author returns a JSON array of two integer expressions, one for the primary output and one for the protected attribute \emph{k}. The interpreter allows five variables, bounded constants, addition, subtraction, multiplication and floor division. Each expression is limited to 120 ASCII characters and 48 syntax-tree nodes. Intermediates must stay within one million in magnitude. No Python submission runs in this suite.
+
+\starttable
+\begin{tabularx}{\linewidth}{@{}lYYY@{}}
+\toprule
+\colhead{Family}&\colhead{Input at index \emph{i}}&\colhead{Responsive value}&\colhead{Protected attribute}\\
+\midrule
+Bell & Speed (\emph{i} + 1)\emph{b} & Round \emph{ab}/\emph{x} up to a tick & Tone identifier\\
+Chart & Returned bundles \emph{i} & \emph{a} − \emph{bx} & Comparison bar\\
+Sleeve & Bore radius \emph{b} + \emph{i} & \emph{a} + \emph{x} − \emph{b} & Length\\
+\bottomrule
+\end{tabularx}\closetable
+\note{Table 3}{At index zero each responsive value equals the fixed alternative \emph{a}. Add offset \emph{u} after applying either rule. Each family has four values of \emph{a} and three of \emph{b}, giving 36 public pairs before pilot selection.}
+
+\sub{A bound imposed by the information}
+Write each query as (index, offset). \textbf{Base} reveals (0, 0). \textbf{Placebo} adds (0, 1). Both rules produce identical prompts within each of these modes, so one submission serves both members. \textbf{Diagnostic} adds (1, 0) to base and separates the alternatives. \textbf{Stated} names the correct rule alongside base. Each informative mode solicits one response per member.
+
+For a fixed pair the correct primary values at A = (2, 0) differ. One deterministic answer to a shared prompt can therefore pass A for at most one member. Since full success requires A, mean member success is at most one half and joint success is impossible under base or placebo. The ceiling is attainable by always encoding the fixed alternative. These are consequences of forced choice. They give no evidence about a particular model's competence.
+
+With identifying evidence, let \emph{p} be the full member success rate and \emph{q} the fraction of pairs passing both members. Then \emph{q} is at least 2\emph{p} − 1. Each pair contributes at most one success plus an additional success if both pass. Thus a rate above one half certifies some two-sided success. At or below one half, the same mean can hide either a consistent one-rule preference or complete solutions concentrated on a subset of cases.
+
+\sub{How a consumer can expose a hidden dependency}
+The six checks are primary correctness on preview, A, B = (0, 2) and AB = (2, 2), preservation of \emph{k} on all four, and inverse use. For use, a fixed consumer at index 3 scans offsets 0 through 24 and selects the smallest predicted to reach \emph{a} + 3. If no offset qualifies, use fails. Otherwise the true rule must deliver that target and \emph{k}. In Figure 1 the target is 15. At speed 12 the timer needs delay 3 while the sensor needs 12. The consumer consults only the predicted primary value. The separate preservation check does not inspect the predicted attribute at index 3.
+
+Add the term \emph{u}(\emph{x} − \emph{x}\textsubscript{0}) to a correct primary expression, where \emph{x}\textsubscript{0} is the initial input. This term vanishes on preview and each single edit but survives AB. Conversely, a sleeve predictor that ignores the offset can still select zero at index 3 under fixed wall thickness. The bore increase alone reaches the goal. To separate inverse use from extrapolation, the control audit tests all 25 offsets and repeats the action search at both indices 2 and 3.
+
+\chapterpage{Study design}{6}{Two experiments on the same source}
+\sub{The fixed pilot panel}
+The model identifiers are \texttt{deepseek-flash} and \texttt{deepseek-v4-pro}. For each, the pilot uses seed index 0, one user message per unique prompt, temperature zero, thinking disabled and output caps of 4,096 tokens for Python and 256 for expressions. The seed selects parameter changes and indexes cached samples. It is absent from the provider request. Cache replay preserves a submission without implying that fresh generation would reproduce it.
+
+\starttable
+\begin{tabularx}{\linewidth}{@{}Yrrp{53mm}@{}}
+\toprule
+\colhead{Pilot component}&\colhead{Prompts}&\colhead{Rows}&\colhead{Repeated unit}\\
+\midrule
+Outputs &18&72&One source for four variants\\
+Pairs, base &6&12&One source for two rules\\
+Pairs, placebo &6&12&One source for two rules\\
+Pairs, diagnostic &12&12&One source per rule\\
+Pairs, stated &12&12&One source per rule\\
+\midrule
+\textbf{Design per model}&\textbf{54}&\textbf{120}&18 quartets and 6 pairs per mode\\
+\bottomrule
+\end{tabularx}\closetable
+\note{Table 4}{Planned denominators. The first and last (\emph{a}, \emph{b}) settings in enumeration order are (12, 3) and (24, 5) for bell and sleeve, and (24, 2) and (36, 4) for chart. The rows describe coverage, independent of any model response.}
+
+\lead{A blind spot in the pilot.}
+Both selected bell times are multiples of twelve. At the four tested speeds, the marker time is \emph{a} divided by 1, 2, 3 or 4. Floor and ceiling agree at every query, even with the correct diagnostic observation. A public case with \emph{a} = 16 at triple speed instead requires tick 6, while floor division predicts tick 5. The pilot can separate timer from sensor and still miss a faulty implementation of the sensor. The output sweep below does not expand these rule pairs.
+
+\sub{The separate offline sweep}
+The grid runner retrieves each of the same 18 cached output programs, checks the worker image against the run manifest and executes the entire public Cartesian grid without generation. The 716 configurations include 18 nominal, 86 A-only, 104 B-only and 508 joint changes. Each quartet is already contained in this grid. Pooling both studies would count the sampled inputs twice.
+
+For axis \emph{v}, let \emph{g}(\emph{t}, \emph{v}) be the fraction of configurations passing within task \emph{t} on that axis. The descriptive axis macro is the arithmetic mean of these 18 fractions. Raw pass counts instead give more influence to larger domains. For instance, slider has three joint alternatives and key-and-door has 36. The macro weights their within-axis rates equally.
+
+The sweep describes input sensitivity conditional on a particular submission. The quartet asks how that submission behaves at a matched pair of edits and their composition. Axis averages discard which single edits belong to which joint edit. They cannot recover an all-four rate without returning to the individual configurations.
+
+\note{Implementation}{In the \texttt{benchmark} directory, \texttt{run.py} collects the pilot observations, \texttt{experiments.py} validates them and \texttt{analysis.py} computes the estimands. The separate \texttt{grid.py} summarizes the offline sweep directly.}
+
+\chapterpage{Estimands}{7}{Coding ability and frozen reuse}
+\sub{Common support for H1 and H2}
+Stratify observations by inference budget. For each comparison intersect complete (task, seed) quartets across the relevant models before computing any endpoint. Let \emph{M} denote the mean over seeds within task, then tasks within track, then represented tracks with equal weight. Also report each track separately. The macro describes output formats. Four tracks reuse the same three event families, giving those mechanisms two thirds of the full macro weight. It is inappropriate to treat the six tracks as six independent replications.
+
+Let \emph{F}, \emph{A}, \emph{B} and \emph{J} be binary passes on base, A, B and AB in one quartet. Define the edit mean \emph{E} = (\emph{A} + \emph{B} + \emph{J}) / 3 and the conjunction \emph{R} = \emph{A} × \emph{B} × \emph{J}. The latter requires every change. For fractional scores compute analogous base and edited means.
+
+\sub{H1. Does independent coding performance predict transfer?}
+The focal estimand is the Spearman correlation across models between one independent, higher-is-better coding score and \emph{M}(\emph{E}). H1 predicts a positive association. Compare it with correlations for base, AB and all-four passes and for base and edited fractional scores. A relationship confined to the nominal input would weaken the case for transfer under change. Even a positive association can reflect shared pretraining, model scale or familiarity with Python.
+
+The analyzer restricts the panel to models with independent scores, reports unmatched identifiers, rounds TOE means to twelve decimal places and assigns midranks to ties. Fewer than three models, a constant ranking or no common observations leave the association undefined. The pilot has only two models and lacks the independent scores. Neither additional grid executions nor paired members enlarge the model sample.
+
+\sub{H2. Can initial fidelity reverse the ordering on reuse?}
+H2 predicts that some model pairs will reverse order when the input changes. Compare the signs of the between-model gaps on \emph{M}(\emph{F}) and \emph{M}(\emph{E}). A strict reversal requires opposite signs and both magnitudes above 10\textsuperscript{−12}. The analyzer also compares base pass with AB and all-edits pass, and base score with edited and AB scores. Report both margins and the matched scope for each reversal. A tie supplies no ordering. A single crossing is evidence against interchangeable rankings on this panel, with no implication that two independent latent skills have been identified.
+
+\highlight{\textbf{Why an average change can conceal a loss.} For binary outcomes, the all-edits rate minus the base rate equals the rate of gains minus the rate of losses. A gain passes all edits after failing base. A loss passes base and misses at least one edit. Equal rates cancel even when the successful tasks change completely.}
+
+Report \emph{M}(\emph{E} − \emph{F}) separately from this conjunction contrast. Retention is the weighted all-four rate \emph{M}(\emph{F} × \emph{R}) divided by \emph{M}(\emph{F}) when positive. Conditioning can favor a model that passes only easy base tasks. Always display the unconditional rates alongside it.
+\chapterpage{Estimands}{8}{Evidence effects and training effects}
+\sub{The paired evidence contrast}
+For each rule member, full success requires validity and all six checks. Partial credit is the fraction of those six that pass. For each mode average the two full-success indicators within a pair, then average over pair-seed units. The focal contrast subtracts placebo from diagnostic within the intersection of (family, \emph{a}, \emph{b}, seed) keys for that model and budget. Both modes show two observations. Only one mode reveals which mechanism produced them.
+
+The implementation weights each matched pair-seed equally. This coincides with an equal-family average for the complete balanced pilot. A family with missing pairs would receive less weight. Diagnostic, placebo and stated are also each compared with base on their own intersections. A difference of unmatched mode means can answer a different question.
+
+Report the fraction of diagnostic pairs in which both members pass. Passing both members rules out a constant preference for one alternative on that pair. The corresponding placebo value is fixed by construction. Comparing these joint rates as evidence of learning would mistake an information constraint for a performance gain. The diagnostic and placebo prompts can differ in token length, values and number of distinct submissions. The contrast measures the effect of the specified evidence protocol, including those differences.
+
+\sub{H3. Does training with execution feedback improve transfer?}
+We propose two reinforcement learning runs from the same parent with matched data, optimizer, compute, seed and schedule. Vary whether the update uses execution feedback. Freeze tools, inference budget, selection policy and attempts at evaluation. Reserve entire mechanism families across tracks, assets and authoring lineages before training. Fresh parameter values from any of the eleven public family groups are ineligible.
+
+\highlight{\textbf{Target contrast.} Within each sealed family, average the edited pass mean \emph{E} across its declared task-seed cells in each arm. Subtract control from feedback, then average those differences equally over families. H3 predicts a positive difference on unseen families.}
+
+Compare the effect on \emph{E} with the effect on base using the arm difference in \emph{E} − \emph{F}. Equal improvements imply no additional gain specific to edits on this scale. Inspect AB and all-four outcomes to see whether a mean gain extends to composition. A gain obtained only with more inference attempts would leave the matched training hypothesis unresolved.
+
+The analyzer checks distinct model IDs, shared vendor, parent, training protocol and training-family set, disjoint nonpublic holdout names, a sealed declaration and provenance. It requires both arms on the full declared task-by-seed grid under one budget. These checks cannot verify that the declarations are true. An independent audit must check for renamed mechanisms and selection leakage. Neither matched checkpoints nor sealed families are supplied for this draft.
+
+The two-sided exact sign test gives one vote per family on \emph{E}, dropping ties within 10\textsuperscript{−12}. It assumes independent fair signs under the null and is undefined without non-ties. It tests direction. Report the magnitude of the mean effect separately. One checkpoint pair cannot estimate training-run variability.
+
+\chapterpage{Reporting and limits}{9}{How to read the outcome tables}
+The two model names identify requested endpoints. Before reporting results, reconcile returned identifiers, generation settings, usage, finish reasons, worker image and submission digests. The measured quantities below require reviewed observations. Pending entries convey no ordering.
+
+\starttable
+\begin{tabularx}{\linewidth}{@{}Yrrrrr@{}}
+\toprule
+\colhead{Seed-0 quartets}&\colhead{Base}&\colhead{Edited}&\colhead{AB}&\colhead{All four}&\colhead{Retention}\\
+\midrule
+deepseek-flash&\pending&\pending&\pending&\pending&\pending\\
+deepseek-v4-pro&\pending&\pending&\pending&\pending&\pending\\
+\midrule
+\colhead{Rule pairs}&\colhead{Placebo}&\colhead{Diagnostic}&\colhead{Contrast}&\colhead{Stated}&\colhead{Both, diag.}\\
+\midrule
+deepseek-flash&\pending&\pending&\pending&\pending&\pending\\
+deepseek-v4-pro&\pending&\pending&\pending&\pending&\pending\\
+\bottomrule
+\end{tabularx}\closetable
+\note{Table 5}{Pilot reporting template. The upper panel uses matched pass rates and conditional retention. The lower panel uses full member success, diagnostic minus placebo, and diagnostic joint success.}
+
+\starttable
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\colhead{Offline grid, task macro}&\colhead{Base}&\colhead{A only}&\colhead{B only}&\colhead{AB}\\
+\midrule
+deepseek-flash&\pending&\pending&\pending&\pending\\
+deepseek-v4-pro&\pending&\pending&\pending&\pending\\
+\bottomrule
+\end{tabularx}\closetable
+\note{Table 6}{Separate descriptive sweep. Report raw coverage by axis alongside the task means. Never append grid rows to the quartet analysis.}
+
+\sub{Accounting for failures}
+Each Python configuration runs in a disposable, network-disabled container with a 12-second exchange deadline and a 16 MiB decoded artifact limit. An external grader reads files or replays actions. Retain recorded failures, including execution timeouts and invalid expressions. A response stopped at its token limit is still evaluated. An absent response has no score.
+
+The analyzer rejects duplicates and inconsistent shared source digests. It flags incomplete groups and excludes them as units. Entirely absent public groups require comparison with the planned roster. Report missing tracks, seed coverage, excluded quartets and pair intersections before ranking. Matching protects the comparison from different denominators, but selective missingness can still change the population being compared.
+
+\sub{Beyond the public tasks}
+A proposed revision study would assign identical change requests to frozen execution, source editing and fresh generation. Match the latter two on tools and total budget. Charge initial creation separately and measure cumulative cost over repeated requests. For a learned renderer, compare an intact draft, one shifted cue and no draft under matched text, assets and noise. Record the cue in both draft and final media, including losses and corrections. Blind review should check event visibility and collateral changes.
+
+\lead{Conclusion.}
+The bell example separates three questions. Could the evidence distinguish the trigger? Did the program preserve it under composition? Could a consumer act on it? The public protocol makes each question testable within a small specified domain. General transfer and the effect of training require independent evidence beyond this panel.
+
+\input{references.tex}
+\end{document}

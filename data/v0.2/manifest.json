@@ -1,0 +1,39 @@
+{
+  "axis_counts": {
+    "A": 86,
+    "AB": 508,
+    "B": 104,
+    "base": 18
+  },
+  "files": {
+    "outputs/configs.jsonl": {
+      "rows": 716,
+      "sha256": "46e0d84f1de90c1d5489dd814ea412fae9394633ee564f7c9e7aa12f7fc55546"
+    },
+    "outputs/prompts.jsonl": {
+      "rows": 18,
+      "sha256": "49c4459561b1c064c9477d7d2fb855e9d7645f33acd3998ca6f20d8df97ed0a9"
+    },
+    "pairs/base.jsonl": {
+      "rows": 36,
+      "sha256": "2465fee60844aa8b05308555f7c1b2ffbe708faf212a7f52c4057bc31d6a467a"
+    },
+    "pairs/diagnostic.jsonl": {
+      "rows": 72,
+      "sha256": "a42035be4f613df2c08c9096d36e496a56a8cd7c164f7f2d5a4d04e68d1def1a"
+    },
+    "pairs/placebo.jsonl": {
+      "rows": 36,
+      "sha256": "5cb05c7cfc0508f38032466f4a597bf524c5052a82fe886be684e621f6f887df"
+    },
+    "pairs/stated.jsonl": {
+      "rows": 72,
+      "sha256": "38fe2b996914c1a1932f39978404191b55536cc622c4ed5118a0e2a8d512d501"
+    },
+    "splits.json": {
+      "sha256": "e9dc70f64a7b0aa30f222b108db84f27c55bff6b0cf48d94b471546ca9372ae9"
+    }
+  },
+  "split": "public_dev",
+  "version": "v0.2"
+}

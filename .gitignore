@@ -18,6 +18,8 @@ paper/*.toc
 paper/*.pdf
 output/pdf/
 output/harbor/
+output/harbor-v03/
+output/harbor-v031/
 jobs/
 tmp/
 HANDOFF.md

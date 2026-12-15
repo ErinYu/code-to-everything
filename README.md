@@ -29,6 +29,29 @@ The [data guide](docs/data.md) describes the public split and file hashes. The [
 
 ## Code2Everything in Harbor
 
+### v0.3.1 challenge
+
+[Download 32 Harbor development tasks (ZIP)](output/harbor-v031/code2everything-v0.3.1.zip?raw=1) · [Design and scoring](docs/harbor-v031.md) · [Queries](data/v0.3.1/queries.jsonl) · [Rubrics](data/v0.3.1/rubrics.jsonl)
+
+Each of eight devices gets one scheduling task and three new assignments. Merge competing revisions with exact quotas, produce a seamless audiovisual loop, then integrate both steps in one program. For example, a late edit can change the last cue in a loop, the first frame's exposure and the echo at the first audio sample.
+
+| Assignment | Tasks | Main challenge |
+| --- | ---: | --- |
+| Cut | 8 | Optimize 36,000 excerpts and evaluate forced starts and outages |
+| Splice | 8 | Merge two branches over 24,000 ticks and price every alternative with and without the committed prefix |
+| Encore | 8 | Rank cyclic schedules under two budgets and render a seamless loop |
+| Premiere | 8 | Feed the optimal merge into the loop planner and deliver synchronized video and stereo audio |
+
+After `make setup`, run `make harbor-v031` and `make harbor-v031-check`. The eight Cut prompts and cases come from v0.3. Count them once when comparing versions. Sixteen evaluation tasks on four other devices remain private.
+
+### v0.3 calibration set
+
+[Download the original 24 Harbor development tasks (ZIP)](output/harbor-v03/code2everything-v0.3.zip?raw=1).
+
+The [challenge guide](docs/harbor-v03.md) covers long replays, scheduling under outages, and synchronized video and stereo audio. Eight development mechanisms yield [24 tasks](data/v0.3/queries.jsonl) with [per-task rubrics](data/v0.3/rubrics.jsonl). Four additional mechanisms are reserved for private evaluation. Build the development archive with `make harbor-v03` after `make setup`. Report the two splits separately.
+
+### v0.2 baseline
+
 [Download the complete Harbor benchmark (ZIP)](output/harbor/code2everything-v0.2.zip?raw=1). Open `INDEX.md` after extraction to browse all 234 tasks by track, seed and evidence condition.
 
 The [Harbor guide](docs/harbor.md) explains the seven tracks, their seeds, and the scoring contract. Inspect the [taxonomy](data/code2everything/taxonomy.json), [54 seeds](data/code2everything/seeds), [234 queries](data/code2everything/queries.jsonl) and [matching rubrics](data/code2everything/rubrics.jsonl).

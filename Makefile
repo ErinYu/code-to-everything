@@ -7,6 +7,33 @@ TECTONIC_FLAGS ?= --only-cached
 
 .PHONY: setup data image check smoke plan report calibrate paper harbor harbor-check harbor-schema
 
+.PHONY: harbor-v03 harbor-v03-check harbor-v03-controls
+.PHONY: harbor-v031 harbor-v031-check harbor-v031-controls
+
+harbor-v031:
+	$(PY) -B -m benchmark.v031.build
+
+harbor-v031-check:
+	$(PY) -B -m benchmark.v031.build --check
+	$(PY) -B -m benchmark.v031.check
+
+harbor-v031-controls:
+	$(PY) -B -m benchmark.v03.grade --challenge --run runs/v031-controls --control oracle
+	$(PY) -B -m benchmark.v03.grade --challenge --run runs/v031-controls --control blank
+	$(PY) -B -m benchmark.v03.grade --challenge --run runs/v031-controls --control frozen
+
+harbor-v03:
+	$(PY) -B -m benchmark.v03.build
+
+harbor-v03-check:
+	$(PY) -B -m benchmark.v03.build --check
+	$(PY) -B -m benchmark.v03.check
+
+harbor-v03-controls:
+	$(PY) -B -m benchmark.v03.grade --run runs/v03-controls --control oracle
+	$(PY) -B -m benchmark.v03.grade --run runs/v03-controls --control blank
+	$(PY) -B -m benchmark.v03.grade --run runs/v03-controls --control frozen
+
 harbor:
 	$(PYTHON) -B -m benchmark.harbor_export build
 

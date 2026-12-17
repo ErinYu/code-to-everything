@@ -29,6 +29,27 @@ The [data guide](docs/data.md) describes the public split and file hashes. The [
 
 ## Code2Everything in Harbor
 
+### v0.4.1 wiring and planning challenge
+
+[54 public tasks (ZIP)](output/harbor-v041/code2everything-v0.4.1.zip?raw=1) · [Challenge protocol](docs/harbor-v041.md) · [Held-out outcomes and diagnostic counts](data/v0.4.1/outcomes.csv) · [Six-page research supplement](output/pdf/code2everything-v04.pdf)
+
+Pair each camera tile with its physical audio block before loading the controller. Infer the wiring from factory measurements, then plan and render a synchronized trace under changes to the recordings. This challenge follows the v0.4 study below. We fixed the mix of six exact-count and twelve noisy tasks before sampling these 18 new installations. Each configuration received one attempt per task without tools.
+
+| Configuration | Exact counts | Noisy parity | Pass@1 | Boot-only failures | Recovered / eligible |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | 6/6 | 3/12 | 9/18 (50.0%) | 9 | 9/9 |
+| GPT-6.2 Astra | 6/6 | 0/12 | 6/18 (33.3%) | 12 | 12/12 |
+| DeepSeek V4 Pro | 0/6 | 0/12 | 0/18 (0.0%) | 0 | 0/9 |
+| DeepSeek Flash | 0/6 | 0/12 | 0/18 (0.0%) | 0 | 2/14 |
+
+GPT-6.3 Astra passed **9/18 (50.0%)** on this challenge, within the 30–50% target. This small follow-up has its own denominator. The broader v0.4 study below remains at 69/72 for that configuration. Both GPT runs requested medium reasoning. DeepSeek ran with thinking disabled. Compute budgets differ.
+
+Across all 90 new prompts, GPT-6.3 Astra passed 78 (86.7%). This descriptive total exceeds the earlier difficulty target. The challenge alone reached it. The studies were designed sequentially and use different task mixes.
+
+A boot-only failure passes all runtime checks but supplies the wrong or missing table at startup. Both GPT configurations produced correct runtime outputs on all 18 tasks. For every valid but wrong table, we replaced only the literal and repeated all eight inputs. Recovery is a separate diagnostic. Each DeepSeek model had one execution timeout. Both affected programs failed on all seven other inputs too.
+
+Run `make harbor-v041 harbor-v041-check v041-analysis` after setup.
+
 ### v0.4 sensor fusion and controller synthesis
 
 [Planning ZIP · 108](output/harbor-v04/code2everything-v0.4.zip?raw=1) · [Firmware ZIP · 54](output/harbor-v04-firmware/code2everything-firmware-v0.4.zip?raw=1) · [Matched evidence ZIP · 54](output/harbor-v04-channels/code2everything-channels-v0.4.zip?raw=1)

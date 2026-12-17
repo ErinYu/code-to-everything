@@ -7,6 +7,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Paragraph
 
 from benchmark.v04.analysis import DATA, MODELS, read, summarize
+from benchmark.v041.analysis import read as load_challenge, summarize as summarize_challenge
 
 TARGET = DATA.parents[1]/"output/pdf/code2everything-v04.pdf"
 TITLE = "Sensor fusion and controller synthesis across four model configurations"
@@ -44,13 +45,13 @@ def heading(y,title):
 
 
 def page(n,section,title):
-    text(X,39,"CODE2EVERYTHING   /   V0.4", "Helvetica-Bold",9,GREEN)
+    text(X,39,"CODE2EVERYTHING   /   "+("V0.4" if n<=4 else "V0.4.1"), "Helvetica-Bold",9,GREEN)
     text(RIGHT,39,section.upper(),"Helvetica-Bold",9,DIM,True)
     line(51)
     text(X,88,title,"Times-Bold",23)
     line(745)
     text(X,763,"Ailing Yu    /    Empirical supplement",size=9,color=DIM)
-    text(RIGHT,763,f"{n}    /    4","Helvetica-Bold",9,GREEN,True)
+    text(RIGHT,763,f"{n}    /    6","Helvetica-Bold",9,GREEN,True)
 
 
 def table(y,labels,rows,cols):
@@ -75,9 +76,9 @@ def results():
            "asks for a complete Python program. The second asks for a circuit that matches calibration "
            "records. The third varies how the same circuit was measured.")
     y=heading(y+26,"One completed response per task")
-    y=para(y,"We evaluated four configurations on 72 held-out prompts each. Every program faces eight "
-           "inputs. We count a task only when every check on every input passes. The three columns are "
-           "separate experiments. In the last column, each device contributes three correlated observations.")
+    y=para(y,"We evaluated four configurations on 72 held-out prompts each. A task passes only when "
+           "every check on all eight inputs passes. Each device in the last column contributes three "
+           "correlated observations. Pages 5 and 6 report a further 18-task challenge per configuration.")
     y=table(y+23,["Model","Planning","Synthesis","Matched evidence"],
             [[name,*[fraction(group) for group in s["tracks"].values()]] for name,s in panel],
             [X,292,406,RIGHT])
@@ -207,10 +208,88 @@ def inference():
     c.showPage()
 
 
+def routing():
+    page(5,"05   Independent challenge","When the audio arrives out of order")
+    y=para(110,"After the planning experiment, we introduced 18 new devices. Each camera tile must be "
+           "paired with one of eight physical audio blocks. The installation reads a routing table from "
+           "the submitted source before the program starts. The program then uses that same wiring to "
+           "align the streams. A wrong table can change both the plan and the rendered outputs.")
+    y=heading(y+25,"Task mix fixed before collecting responses")
+    y=para(y,"We fixed the manifest, score and 6:12 mix locally after seeing the earlier panels. Each of "
+           "the six settings has one installation per planning objective. Each objective has two exact "
+           "and four noisy calibrations. The devices differ across conditions. We kept the four original "
+           "inference configurations and the 20-second limit per input.")
+    y=para(y+10,"<b>Exact.</b> Four direct connections and additional group counts determine the mapping. "
+           "<b>Noisy.</b> A detector reports the parity of the number of connections between two sets "
+           "of ports. Each of three ten-reading sweeps contains exactly one inverted bit. Both conditions "
+           "admit exactly one permutation.")
+    y=table(y+23,["Model","Exact","Noisy","Overall","Pass rate"],
+            [[name,fraction(s["tiers"]["partial"]),fraction(s["tiers"]["phase"]),
+              fraction(s["total"]),f"{s['total']['rate']:.1%}"] for name,s in challenge],
+            [X,261,349,453,RIGHT])
+    a=challenge[0][1]["total"]
+    status="inside" if .30<=a["rate"]<=.50 else "outside"
+    y=para(y,f"GPT-6.3 Astra passed {fraction(a)} tasks, {status} the 30-50% challenge target. "
+           "One task changes the rate by 5.6 percentage points. Across both studies it passed 78 of 90 "
+           "prompts (86.7%). This descriptive total remains above the target. The challenge design "
+           "depended on results from the earlier 72 prompts.")
+    y=heading(y+25,"Independent checks")
+    y=para(y,"We enumerated all 40,320 permutations for each of 54 development tasks and 18 held-out "
+           "tasks. The two splits share no routing table. For all 576 inputs, physically rearranging the "
+           "audio blocks before using the original decoder reproduced the reference readings. Every task "
+           "had at least one input on which using the original recording order gave different readings.")
+    n=sum(s["total"]["timeouts"] for _,s in challenge)
+    para(y+12,f"Across 576 first-response evaluations of individual inputs, {n} hit the program execution "
+         "limit. Both programs also failed on all seven other inputs. Generation limits are separate from "
+         "execution timeouts. We retain incomplete responses.")
+    c.showPage()
+
+
+def intervention():
+    page(6,"06   Error analysis","What changes if we fix the wiring?")
+    y=para(110,"We inspected each syntax tree. For every valid but incorrect permutation, we replaced "
+           "only the routing literal in a copy of the source and reran all eight inputs. The model "
+           "received no feedback. Original scores are unchanged.")
+    y=heading(y+25,"Original programs and recoveries")
+    y=para(y,"Each square represents a task, grouped by outcome. Dark green records an original pass. "
+           "Light green records a failure that passed after replacement. Gray includes all other failures.")
+    y+=21
+    for name,s in challenge:
+        t=s["total"]
+        text(X,y+9,name,"Helvetica",10)
+        for i in range(t["n"]):
+            shade=GREEN if i<t["passed"] else "#78C9B7" if i<t["passed"]+t["recovered"] else "#DDE5E9"
+            c.setFillColor(HexColor(shade))
+            c.rect(177+i*17,H-y-11,13,13,fill=1,stroke=0)
+        text(RIGHT,y+9,f"{t['passed']} + {t['recovered']} of {t['n']}","Helvetica-Bold",10,INK,True)
+        y+=25
+    y=table(y+15,["Model","Correct","Invalid","Wrong","Recovered","Boot only"],
+            [[name,*[s["total"][k] for k in ("correct","missing","wrong","recovered","runtime_only")]]
+             for name,s in challenge],[X,235,302,371,469,RIGHT])
+    y=para(y,"Correct, invalid and wrong classify the original literal. Invalid includes missing and "
+           "unparseable assignments. Recovered counts programs in the wrong column that passed after "
+           "replacement. Boot only counts failures that already passed every runtime check before "
+           "replacement. These last two columns may overlap.")
+    y=heading(y+25,"How far does the explanation go?")
+    t=[s["total"] for _,s in challenge]
+    n=sum(x["wrong"] for x in t)
+    passed=sum(x["recovered"] for x in t)
+    y=para(y,f"Replacing the literal recovered {passed} of {n} eligible programs. All 21 GPT failures "
+           "already produced correct outputs for every input. A program can recompute the wiring "
+           "at runtime even when its startup table is wrong. This explains how the intervention can "
+           "fix deployment without changing the rendered output.")
+    y=para(y+10,"A solver with an interpreter could search the finite space directly. These no-tool "
+           "results do not measure tool use, second attempts or training effects.")
+    para(y+10,"<b>Reproduction.</b> See <font name='Courier' size='10'>docs/harbor-v041.md</font> "
+         "and run <font name='Courier' size='10'>make v041-analysis</font>.")
+    c.showPage()
+
+
 if __name__=="__main__":
     summary = summarize(read())
     extra = summarize(read(DATA/"thinking.csv"),True)
     panel = list(zip(NAMES,summary.values()))
+    challenge=list(zip(NAMES,summarize_challenge(load_challenge()).values()))
     TARGET.parent.mkdir(parents=True,exist_ok=True)
     rl_config.useA85 = False
     c = Canvas(str(TARGET),pagesize=(W,H),invariant=1,pageCompression=1)
@@ -220,4 +299,6 @@ if __name__=="__main__":
     matched()
     diagnosis()
     inference()
+    routing()
+    intervention()
     c.save()

@@ -11,6 +11,22 @@ TECTONIC_FLAGS ?= --only-cached
 .PHONY: harbor-v031 harbor-v031-check harbor-v031-controls
 .PHONY: harbor-v032 harbor-v032-check harbor-v032-controls preprint preprint-sources
 .PHONY: harbor-v04 harbor-v04-check harbor-v04-controls v04-analysis
+.PHONY: harbor-v041 harbor-v041-check harbor-v041-controls v041-analysis
+
+harbor-v041:
+	$(PY) -B -m benchmark.v041.build
+
+harbor-v041-check:
+	$(PY) -B -m benchmark.v041.build --check
+	$(PY) -B -m benchmark.v041.check
+
+harbor-v041-controls:
+	set -e; for control in oracle blank frozen; do \
+	  $(PY) -B -m benchmark.v03.grade --routing --run runs/v041-controls --control $$control; \
+	done
+
+v041-analysis:
+	$(PY) -B -m benchmark.v041.analysis
 
 harbor-v04:
 	$(PY) -B -m benchmark.v04.build

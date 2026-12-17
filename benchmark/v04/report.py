@@ -42,8 +42,12 @@ def record(folder,q,model,signature,axes,checks):
                 or c["passed"] is not all(flags.values()) or c["score"]!=sum(flags.values())/len(flags)
                 or (c["error"] and any(flags.values()))):
             raise ValueError("Inconsistent input checks")
+    # Match Python 3.11 in the verifier. Newer hosts may use compensated sum().
+    total = 0.0
+    for case in cases:
+        total += case["score"]
     if (report["resolved"] is not all(c["passed"] for c in cases)
-            or report["score"]!=sum(c["score"] for c in cases)/len(cases)):
+            or report["score"]!=total/len(cases)):
         raise ValueError("Inconsistent task checks")
     usage = response.get("usage") or {}
     details = usage.get("completion_tokens_details") or {}

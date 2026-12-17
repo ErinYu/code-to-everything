@@ -15,4 +15,6 @@ make v04-analysis
 .venv/bin/python -B -m paper.v04.supplement
 ```
 
+The last two pages use the [routing challenge](../../docs/harbor-v041.md) and its [first responses and literal-only replays](../../data/v0.4.1/outcomes.csv). Run `make v041-analysis` to inspect those counts independently.
+
 The publication is a research draft by Ailing Yu. No arXiv identifier has been assigned. AI tools assisted with the implementation, experiments and manuscript.

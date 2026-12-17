@@ -55,6 +55,10 @@ def locations(private,firmware=False,channels=False):
 def config(private,firmware=False,channels=False,thinking=False):
     path,_ = locations(private,firmware,channels)
     rows = (path/"queries.jsonl").read_bytes()
+    return protocol(private,rows,thinking)
+
+
+def protocol(private,rows,thinking=False):
     return dict(catalog=digest(rows),prefix=digest(PREFIX.encode()),models=MODELS,
                 format="entire source or one fenced block",n=1,tools=False,
                 deepseek=(dict(thinking=True,effort="high",max_tokens=12288) if thinking
@@ -97,6 +101,7 @@ def main():
     group=p.add_mutually_exclusive_group()
     group.add_argument("--firmware",action="store_true")
     group.add_argument("--channels",action="store_true")
+    group.add_argument("--routing",action="store_true")
     p.add_argument("--model",choices=MODELS, required=True)
     p.add_argument("--live",action="store_true")
     p.add_argument("--thinking",action="store_true",help="Separate DeepSeek reasoning control")
@@ -105,13 +110,17 @@ def main():
     args=p.parse_args()
     os.umask(0o077)
     catalog,workspace=locations(args.private,args.firmware,args.channels)
+    if args.routing:
+        from benchmark.v041.build import DATA as SYNC_DATA, PRIVATE as SYNC_PRIVATE
+        catalog=SYNC_PRIVATE/"catalog" if args.private else SYNC_DATA
+        workspace=SYNC_PRIVATE if args.private else ROOT/"runs/v041-dev"
     if args.thinking and not args.model.startswith("deepseek-"):
         p.error("The extra reasoning condition is for DeepSeek only")
     folder=workspace/("thinking" if args.thinking else "models")/args.model
     for name in ["records","submissions"]:
         (folder/name).mkdir(parents=True,exist_ok=True)
     lock=folder/"protocol.json"
-    wanted=canonical(config(args.private,args.firmware,args.channels,args.thinking))
+    wanted=canonical(protocol(args.private,(catalog/"queries.jsonl").read_bytes(),args.thinking))
     if not lock.exists():
         lock.write_bytes(wanted)
     if lock.read_bytes()!=wanted:

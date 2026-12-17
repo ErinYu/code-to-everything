@@ -68,6 +68,7 @@ def main():
     version.add_argument("--challenge", action="store_true", help="Use the v0.3.1 challenge")
     version.add_argument("--strategy", action="store_true", help="Use the v0.3.2 strategy games")
     version.add_argument("--fusion", action="store_true", help="Use the v0.4 sensor fusion tasks")
+    version.add_argument("--routing", action="store_true", help="Use the v0.4.1 routing and planning tasks")
     version.add_argument("--firmware", action="store_true", help="Use the v0.4 controller synthesis tasks")
     version.add_argument("--channels", action="store_true", help="Use the matched v0.4 evidence tasks")
     parser.add_argument("--control", choices=["oracle", "blank", "frozen"])
@@ -84,6 +85,9 @@ def main():
         dest = seeds.PRIVATE/"harbor" if args.private else seeds.PUBLIC
     if args.fusion:
         from benchmark.v04.catalog import root
+        dest = root(args.private)
+    if args.routing:
+        from benchmark.v041.build import root
         dest = root(args.private)
     if args.firmware or args.channels:
         from benchmark.v04.hardware import location
@@ -106,7 +110,7 @@ def main():
         elif args.control:
             source = (task/"solution/reference.py").read_bytes()
             if args.control == "frozen":
-                fixed = b"gain=0, gap=0" if args.strategy or args.fusion else b"gain=4, gap=2"
+                fixed = b"gain=0, gap=0" if args.strategy or args.fusion or args.routing else b"gain=4, gap=2"
                 source = source.replace(b"solve(json.load(sys.stdin))",
                                        b"solve(dict(json.load(sys.stdin), "+fixed+b"))")
                 if args.firmware or args.channels:

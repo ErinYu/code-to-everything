@@ -1,0 +1,47 @@
+{
+  "axes": [
+    "base",
+    "camera",
+    "microphone",
+    "both",
+    "silent",
+    "contrast",
+    "lag",
+    "restart"
+  ],
+  "checks": [
+    "sweep",
+    "response",
+    "trajectory"
+  ],
+  "domains": [
+    "reservoir",
+    "fleet",
+    "grid",
+    "rover",
+    "habitat",
+    "stage"
+  ],
+  "objectives": {
+    "curve": {
+      "errors": 1,
+      "law": "(v+a*w+b*s+c)*(v+a*w+b*s+c)+d*s+e",
+      "modulus": 7,
+      "name": "Nonlinear feedback"
+    },
+    "gain": {
+      "errors": 0,
+      "law": "a+b*v+c*w+d*s+e*v*w+f*w*s",
+      "modulus": 7,
+      "name": "Bilinear gain control"
+    },
+    "relay": {
+      "errors": 1,
+      "law": "a+b*x+c*y+d*z+e*q+f*s+g*x*z+h*y*q+j*x*s+k*z*s",
+      "modulus": 2,
+      "name": "Binary coincidence detector"
+    }
+  },
+  "track": "firmware",
+  "version": "0.4.0"
+}

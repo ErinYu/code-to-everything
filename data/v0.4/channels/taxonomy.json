@@ -1,0 +1,32 @@
+{
+  "axes": [
+    "base",
+    "camera",
+    "microphone",
+    "both",
+    "silent",
+    "contrast",
+    "lag",
+    "restart"
+  ],
+  "checks": [
+    "sweep",
+    "response",
+    "trajectory"
+  ],
+  "domains": [
+    "reservoir",
+    "fleet",
+    "grid",
+    "rover",
+    "habitat",
+    "stage"
+  ],
+  "objectives": {
+    "direct": "Each row is v w s output. Every reading is exact.",
+    "integral": "Each row gives three triples followed by a meter reading.\nThe triples are independent (v,w,s) resets. For outputs A,B,C at these\nthree points in order, the meter reports (A+2*B+3*C)%7.\nExactly TWO rows have a wrong meter reading. The other rows are exact.",
+    "threshold": "Each row is v w s set bit. The three digits of set are separate\nvalues. The ideal bit is 1 exactly when the output belongs to this set.\nThere are three consecutive sweeps, ten rows each. In EACH sweep exactly\none bit is wrong. Locations are unknown. All input triples and sets are exact."
+  },
+  "track": "channels",
+  "version": "0.4.0"
+}

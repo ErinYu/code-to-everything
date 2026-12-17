@@ -1,0 +1,98 @@
+{
+  "protocol": {
+    "action_limit": 2,
+    "prefix_sha256": "6de0014afdef35ec11dfc65dbf89905559bd0a2e18434fbbf9fb185c04f8d724",
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-astra",
+      "deepseek-v4-pro",
+      "deepseek-flash"
+    ],
+    "agent": "offline_python",
+    "feedback": "stdout and public calibration",
+    "gpt_effort": "medium",
+    "deepseek_thinking": true,
+    "deepseek_effort": "high",
+    "deepseek_max_tokens": 32768,
+    "episodes_per_task": 1,
+    "tool_limits": {
+      "cpus": 1,
+      "memory_mib": 1024,
+      "network": false,
+      "timeout_policy": "unscored interruption",
+      "output_chars": 6200,
+      "persist_bytes": 2000000
+    }
+  },
+  "extended_control": {
+    "action_limit": 6,
+    "prefix_sha256": "653d1996fe8df2ef2a34e2eb4ad80601f6142d8160014bc3d26045b3c81a4366",
+    "models": [
+      "gpt-6.3-astra"
+    ],
+    "agent": "offline_python",
+    "feedback": "stdout and public calibration",
+    "gpt_effort": "medium",
+    "deepseek_thinking": true,
+    "deepseek_effort": "high",
+    "deepseek_max_tokens": 32768,
+    "episodes_per_task": 1,
+    "tool_limits": {
+      "cpus": 1,
+      "memory_mib": 1024,
+      "network": false,
+      "timeout_policy": "unscored interruption",
+      "output_chars": 6200,
+      "persist_bytes": 2000000
+    }
+  },
+  "counts": {
+    "line": 1,
+    "loop": 0,
+    "relay": 0,
+    "splice": 0,
+    "mesh": 0,
+    "vault": 1,
+    "duet": 0,
+    "crowd": 0,
+    "spill": 0,
+    "bleed": 0,
+    "prism": 0,
+    "hall": 0,
+    "festival": 0,
+    "arena": 1,
+    "beacon": 0,
+    "scope": 0,
+    "monitor": 0,
+    "blackout": 0,
+    "encore": 0,
+    "dubbing": 0,
+    "delay": 0,
+    "broadcast": 0,
+    "reel": 0,
+    "rewind": 0,
+    "spliceout": 0,
+    "archive": 0,
+    "rushes": 0,
+    "remix": 0,
+    "spliceover": 0,
+    "aircheck": 1,
+    "sync": 2,
+    "duplex": 2,
+    "palindrome": 2,
+    "master": 2,
+    "track": 3,
+    "drift": 3,
+    "cutback": 3,
+    "premiere": 3
+  },
+  "goal": [
+    0.3,
+    0.5
+  ],
+  "manifest": "c4debccc3ab7cf4786f1dc1834506499c11367de25b0cd3f0098bb70a6162fc7",
+  "catalog": "e698c94beb3795ac73fc637b18e49b9f93f3f17aac4cc10523f58a0dee1229fa",
+  "public_manifest": "6b24a0b383ea0f6b4aa974962ea0d5ca028ad5ffd471fa0a47fec5cba7525396",
+  "primary": "All nine deployments, all three checks, first episode",
+  "unit": "One newly generated rack. No failed tasks excluded."
+}

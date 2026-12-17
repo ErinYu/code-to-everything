@@ -18,11 +18,11 @@ PREFIX = ("Return only the complete Python source for main.py. No Markdown, no e
           "no file access, no questions. A harness will save the response. Solve in one response.\n\n")
 
 
-def codex(model, prompt):
+def codex(model, prompt, *, disable_extra=()):
     args = [os.environ["CODEX_APP_RUNTIME_CLI_PATH"],"exec","--ephemeral","--ignore-user-config",
             "--skip-git-repo-check","-s","read-only","--json","--color","never","-m",model,
             "-c",'model_reasoning_effort="medium"',"-c",'web_search="disabled"']
-    for tool in ("apps","shell_tool","unified_exec","multi_agent","hooks"):
+    for tool in ("apps","shell_tool","unified_exec","multi_agent","hooks",*disable_extra):
         args.extend(["--disable",tool])
     allowed = {"PATH","HOME","LANG","USER","LOGNAME","TMPDIR","SHELL","LC_ALL","TERM",
                "HTTP_PROXY","HTTPS_PROXY","ALL_PROXY","NO_PROXY"}
@@ -36,12 +36,23 @@ def codex(model, prompt):
         if not final:
             raise RuntimeError("No completed turn, CLI exit "+str(proc.returncode))
         items=Counter(e["item"]["type"] for e in events if e["type"]=="item.completed")
+        # In a Python-mediated episode, preserve the final script if a tool event
+        # accompanied it. Native execution remains disabled by the caller.
+        permitted={"agent_message","reasoning","error"}
+        if disable_extra:
+            permitted.add("tool_call")
         invalid=(len(final)!=1 or items["agent_message"]!=1 or
-                 bool(set(items)-{"agent_message","reasoning","error"}) or
+                 bool(set(items)-permitted) or
                  any("rerout" in e["type"] for e in events))
+        extra={}
+        if disable_extra:
+            extra["native_events"]=[dict(name=str(e["item"].get("name",""))[:70],
+                                         status=e["item"].get("status"))
+                                    for e in events if e["type"]=="item.completed"
+                                    and e["item"]["type"]=="tool_call"]
         return dict(content=path.read_text() if path.exists() else "", usage=final[0].get("usage"),
                     finish_reason="protocol" if invalid else "stop",items=items,
-                    effort="medium", model_returned=None,attempts=1)
+                    effort="medium", model_returned=None,attempts=1,**extra)
 
 
 def locations(private,firmware=False,channels=False):

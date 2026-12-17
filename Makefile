@@ -12,6 +12,18 @@ TECTONIC_FLAGS ?= --only-cached
 .PHONY: harbor-v032 harbor-v032-check harbor-v032-controls preprint preprint-sources
 .PHONY: harbor-v04 harbor-v04-check harbor-v04-controls v04-analysis
 .PHONY: harbor-v041 harbor-v041-check harbor-v041-controls v041-analysis
+.PHONY: harbor-v05 harbor-v05-check v05-analysis
+
+harbor-v05:
+	$(PY) -B -m benchmark.v05.package
+
+harbor-v05-check:
+	$(PY) -B -m benchmark.v05.package --check
+	$(PY) -B -m benchmark.v05.check
+
+v05-analysis:
+	$(PY) -B -m benchmark.v05.report --pilots
+	$(PY) -B -m benchmark.v05.report
 
 harbor-v041:
 	$(PY) -B -m benchmark.v041.build

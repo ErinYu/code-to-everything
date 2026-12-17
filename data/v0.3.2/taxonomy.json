@@ -1,0 +1,44 @@
+{
+  "axes": [
+    "base",
+    "A",
+    "B",
+    "AB",
+    "alias",
+    "memory",
+    "boundary",
+    "remix"
+  ],
+  "checks": [
+    "events",
+    "blind",
+    "vision",
+    "sound",
+    "joint",
+    "static",
+    "video",
+    "audio",
+    "patch"
+  ],
+  "roles": {
+    "beacon": "Both a flash V and an accent A must recur infinitely often. They may occur at different times.",
+    "canon": "If flashes V and accents A each occur infinitely often then coincidences C must occur infinitely often.",
+    "duet": "If flashes V occur infinitely often then accents A must occur infinitely often.",
+    "fade": "After some finite time there must never again be a conflict C. The cutoff may depend on the actual run.",
+    "mirror": "Flashes V occur infinitely often if and only if accents A occur infinitely often."
+  },
+  "sensors": [
+    "blind",
+    "vision",
+    "sound",
+    "joint"
+  ],
+  "split": "development",
+  "tiers": {
+    "direct": "7 singleton counts",
+    "partial": "4 singleton counts and group counts",
+    "phase": "three phase sweeps with one inverted reading each"
+  },
+  "unit": "One fixed program per controller and contract",
+  "version": "0.3.2"
+}

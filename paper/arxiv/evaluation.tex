@@ -1,0 +1,55 @@
+\section{Experimental design}
+\label{sec:design}
+
+\paragraph{Units and splits.}
+Each split crosses six devices with the same five objectives. Each device contributes one direct, one partial and three phase tasks. We rotate this assignment across objectives. There are 30 tasks and 240 input slots per split. The hidden devices use new wire permutations and mixing laws with two additional gate types. They share the observation protocol and objective definitions with development. The $30$ tasks on six devices are clustered observations. We report raw counts and the effect of leaving out one device at a time. We do not treat the executions or the individual cells of a table as independent model draws.
+
+\paragraph{Model protocol.}
+We requested one raw Python file from GPT-6.3 Astra at medium reasoning effort in an isolated Codex CLI session. Each request contained the task text and a common file-submission instruction. We disabled shell execution, applications and web search, prohibited tool calls, and supplied no test feedback. The acquisition harness discarded completions containing a tool call and counted them as failures, retaining them in the denominator. The Harbor package separately supports agents with a working directory and a smoke test. Access to a local interpreter could make the commissioning step appreciably easier. We report no estimate for that setting.
+
+\paragraph{Interrupted requests.}
+We scored the first completed response to each instruction, including any protocol failure. The initial client wait limit of 800 seconds, host interruptions and network disconnections left some tasks without a complete response. Collection resumed for missing responses only, with a 3,600-second client limit. The prompt and requested model settings were unchanged. No incomplete request received a benchmark score. An interrupted attempt may still have consumed model computation. This protocol can favor responses that finish sooner and cannot be interpreted as a fixed compute budget.
+
+\paragraph{Scoring.}
+The verifier checks a literal permutation without importing the submission. It executes the program on eight inputs in separate temporary directories in a network-isolated CPU container with 1 GiB of memory and 20 seconds per input. Four inputs cross two binary edits on one recording. Four further inputs exercise observational aliasing, memory, boundary cases and a new recording with both edits. A pass requires the correct map, the complete events, all four sensor tables, the restricted counts and both rendered artifacts on every input. This definition yields one binary result per task. We use the fraction of correct checks only as a diagnostic.
+
+\paragraph{Calibration.}
+The primary endpoint was the fraction of the 30 held-out tasks passed, with a design target of 30--50\%. We fixed the two manifests and the scoring rule before collecting the held-out responses. In an earlier release, v0.3.1, the model passed 9 of 16 held-out tasks. Five of its seven failures included a timeout, and all nine timed-out executions hit the limit again during serial replay. This motivated the move to small machines. The versions differ in tasks, devices and evidence, so subtracting their pass rates would confound several design changes. We report v0.3.1 as motivation only.
+
+\paragraph{Intervention.}
+Let $Y_i$ be a binary pass for the original submission, and let $Y_i^{*}$ denote the outcome after replacing the unique top-level literal assignment's value by the planted permutation. A valid but incorrect permutation is eligible. A missing or malformed assignment is ineligible and left unchanged. We re-execute the unchanged programs as controls. For the eligible set $E$, we report
+\[
+ R=\frac{\sum_{i\in E}(1-Y_i)Y_i^{*}}{\sum_{i\in E}(1-Y_i)}.
+\]
+A recovered program has the correct downstream behavior on every measured input after one intervention. This statistic does not identify the author's internal reasoning. It also does not show that the same program will generalize to arbitrary unseen machines. All scores in the main comparison use the original sources.
+
+\input{results}
+
+\section{What changes the measured difficulty?}
+
+Consider a user who first asks the author to supply a wiring table, then tests a controller on that installation. A correct loop cannot compensate for a loader that would connect the wrong inputs. Another user may allow the same program to compute its table after startup. That user can reasonably score the runtime outputs alone. Both decisions can be evaluated on the same submissions. Replaying a corrected literal asks a third question, about the value of a trusted configuration supplied by someone else.
+
+The choice of commissioning records also changes the reported difficulty. Let $w$ denote the share of phase tasks in a hypothetical workload. Let $\widehat p_S$ be the held-out pass fraction on phase tasks and $\widehat p_C$ the pooled fraction for direct and partial tasks. Reweighting these observed strata gives
+\[
+   \widehat p(w) = (1-w)\widehat p_C+w\widehat p_S .
+\]
+The benchmark uses $w=0.6$. \MixResult{} This is a sensitivity calculation on fixed submissions. The allocation of objectives to evidence types is not fully balanced, and the model could behave differently on new tasks. The paired development experiment holds the objective fixed but also changes the format and number of measurements. Both comparisons point to the importance of specifying the evidence available at authoring time.
+
+\section{Related work}
+
+Execution-based tests of functional correctness are central to HumanEval~\cite{chen}. EvalPlus illustrates how adding tests can expose errors that survive an initial suite~\cite{evalplus}. We change the input and, separately, one part of the submitted source. The latter operation asks which code can be reused after a specific premise is repaired.
+
+MMCode~\cite{mmcode} and HumanEval-V~\cite{humanevalv} use visual material in programming questions. Our author receives symbolic commissioning observations. The submitted program must read and produce image and audio files. This distinction limits the claim to code-mediated audiovisual reasoning. The game algorithms come from established work on observation-based control, automata and parity games~\cite{chatterjee,piterman,zielonka}. Our contribution is the task design and the diagnostic experiment.
+
+\section{Limitations and reproducibility}
+
+The devices are synthetic. A patch loader that reads a literal before startup creates a specific constraint on the author. A system allowed to run its own search can discharge the same constraint mechanically. The task mix deliberately varies the amount of inference required before execution. Its overall pass rate therefore depends on the mix. A model ranking would require additional systems, repeated samples and independent device families. The measurements do not establish a training effect, a correlation between coding ability and scientific reasoning, or human perceptual quality.
+
+We compared the parity routine with explicit enumeration of positional policies on 300 small games and the monitor with physical closed-walk enumeration on 1,500 periodic words. These are checks on an implementation, not an exhaustive proof for every generated instance. Reference solutions and two negative controls were also run in the submission environment. The public archive includes evaluator files. An experiment must expose only the instruction and agent environment to the solver. The private manifest digest commits to a fixed test set while withholding its contents. This prevents independent reconstruction of the private stimuli from the public release.
+
+\section{Conclusion}
+
+\ConclusionResult{} A follow-up could randomize interpreter access on fresh devices and hold all other conditions fixed. Comparing the two groups after supplying the correct routing table would test for benefits beyond inferring the wiring.
+
+\paragraph{Use of AI tools.}
+AI tools helped implement the benchmark, run experiments and draft the paper. The model saw no reference code or private verifier outputs. Using related tools for development and evaluation may introduce bias.

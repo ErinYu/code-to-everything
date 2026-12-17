@@ -29,6 +29,18 @@ The [data guide](docs/data.md) describes the public split and file hashes. The [
 
 ## Code2Everything in Harbor
 
+### v0.3.2 audiovisual strategy tasks
+
+[Download 30 public tasks (ZIP)](output/harbor-v032/code2everything-v0.3.2.zip?raw=1) · [Design and scoring](docs/harbor-v032.md) · [Paper](output/pdf/code2everything-inference.pdf) · [TeX sources](output/arxiv/code2everything-inference.zip?raw=1) · [Observations](paper/arxiv/observations.csv)
+
+Can an installation guarantee that every recurring visual cue has a recurring sound when it sees only two imperfect indicators? Each submission commits to an eight-port map, decodes PNG and stereo WAV inputs, computes strategies for partially observed machines and renders a synchronized loop. Each program must work on eight recordings or interventions. Five objectives cover recurrence, stabilization, implication, equivalence and joint conditions.
+
+**GPT-6.3 Astra passed 13/30 held-out tasks (43.3%) and 17/30 public development tasks (56.7%).** We scored the first completed response per prompt with medium reasoning effort and no tools. We reissued interrupted requests only where no answer had arrived. None of the 240 held-out program executions timed out. Ten more held-out programs produced every correct runtime output but supplied an incorrect pre-start routing table. Ignoring that one check gives 23/30 (76.7%). This diagnostic is separate from the benchmark score.
+
+Each split contains six devices and 30 tasks. On held-out devices the model passed all 12 count tasks and 1 of 18 noisy phase tasks. In a diagnostic replay, replacing only the incorrect routing literal recovered all 17 failures. This makes pre-execution inference the main source of difficulty for this model. An agent with an interpreter could enumerate all 40,320 permutations. The [preprint](paper/arxiv/README.md) examines the distinction. The original [survey and protocol](output/pdf/code-to-everything.pdf) remain available separately.
+
+Build with `make setup`, `make harbor-v032` and `make harbor-v032-check`. Use `.venv/bin/python -B -m benchmark.v032.analysis` to recompute the published task counts.
+
 ### v0.3.1 challenge
 
 [Download 32 Harbor development tasks (ZIP)](output/harbor-v031/code2everything-v0.3.1.zip?raw=1) · [Design and scoring](docs/harbor-v031.md) · [Queries](data/v0.3.1/queries.jsonl) · [Rubrics](data/v0.3.1/rubrics.jsonl)

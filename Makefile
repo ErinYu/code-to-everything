@@ -9,6 +9,27 @@ TECTONIC_FLAGS ?= --only-cached
 
 .PHONY: harbor-v03 harbor-v03-check harbor-v03-controls
 .PHONY: harbor-v031 harbor-v031-check harbor-v031-controls
+.PHONY: harbor-v032 harbor-v032-check harbor-v032-controls preprint preprint-sources
+
+preprint:
+	mkdir -p output/pdf
+	tectonic --untrusted $(TECTONIC_FLAGS) --outdir output/pdf paper/arxiv/main.tex
+	mv output/pdf/main.pdf output/pdf/code2everything-inference.pdf
+
+preprint-sources:
+	$(PY) -B paper/arxiv/package.py
+
+harbor-v032:
+	$(PY) -B -m benchmark.v032.build
+
+harbor-v032-check:
+	$(PY) -B -m benchmark.v032.build --check
+	$(PY) -B -m benchmark.v032.check
+
+harbor-v032-controls:
+	$(PY) -B -m benchmark.v03.grade --strategy --run runs/v032-controls --control oracle
+	$(PY) -B -m benchmark.v03.grade --strategy --run runs/v032-controls --control blank
+	$(PY) -B -m benchmark.v03.grade --strategy --run runs/v032-controls --control frozen
 
 harbor-v031:
 	$(PY) -B -m benchmark.v031.build

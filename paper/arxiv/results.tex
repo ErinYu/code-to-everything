@@ -1,0 +1,90 @@
+\section{Results}
+\label{sec:results}
+
+\paragraph{Primary endpoint.}
+The model passed 13 of 30 held-out tasks (43.3\%, Table~\ref{tab:main}). Leaving out one of the six devices at a time gives a range of 40.0\%--44.0\%. All 240 held-out executions completed within the time limit and without execution errors. All 17 failures occurred on phase tasks.
+
+\begin{table}[ht]
+\centering
+\caption{Programs passing every check. A replay either substitutes the reference permutation or runs an unchanged control. Only the original columns measure model performance.}
+\label{tab:main}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Development} & \multicolumn{2}{c}{Held-out devices}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Evidence & Original & Replay & Original & Replay\\
+\midrule
+Direct & 6/6 (100.0\%) & 6/6 & 6/6 (100.0\%) & 6/6 \\
+Partial & 6/6 (100.0\%) & 6/6 & 6/6 (100.0\%) & 6/6 \\
+Phase & 5/18 (27.8\%) & 16/18 & 1/18 (5.6\%) & 18/18 \\
+All & 17/30 (56.7\%) & 28/30 & 13/30 (43.3\%) & 30/30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The collector issued replacement requests for 14/30 development and 12/30 held-out tasks. The latter contributed 1 of the 13 passes. We never selected between two completed answers. All replacement requests were for phase tasks. These results do not estimate the probability of obtaining a correct file with a single request under a fixed deadline.
+
+One development response attempted to invoke a tool and scored zero. All held-out responses respected the protocol. Among the 232 executions of the remaining 29 development programs, one exceeded the program limit and five produced other execution errors. The same program accounted for all six errors. Granting credit for the timed-out input would leave both task pass rates unchanged.
+
+\paragraph{Paired evidence comparison.}
+With group counts, 15 of the 18 matched development programs passed. With phase sweeps, five passed. Two pairs passed under both conditions, 13 passed only with counts and three passed only with phase sweeps. Thus the aggregate drop of ten passes conceals reversals in both directions. We reused the same 12 direct and partial answers across versions and counted them once. We used these comparisons for development. They provide no independent estimate of the difference on new devices.
+
+\paragraph{Separating a missed commitment from a runtime error.}
+During development we observed programs that supplied an incorrect literal yet enumerated permutations after startup. We therefore added an exploratory measure, retaining all eight runtime checks and ignoring only the boot check. It yields 22/30 on development and 23/30 on the held-out devices. In 10 held-out cases the boot literal was the only failing check. Those programs produced a complete, correct runtime result without meeting the pre-execution requirement. The runtime score is an output measure. It does not establish how a program obtained the mapping.
+
+\paragraph{Routing intervention.}
+All 17 failed held-out programs supplied an incorrect but valid permutation. Replacing the literal recovered all 17 ($R=1$). The other 13 programs ran unchanged and passed again. In the group-count comparison, substitution recovered all three failures. A recovered program must agree with every policy table, decoded pixel and stereo sample. Correcting the boot check alone cannot guarantee this outcome.
+
+Figure~\ref{fig:matrix} separates two effects. For ten programs the replacement fixed only the pre-execution check. For seven it also restored runtime correctness. In fact, all eight runtime checks picked out exactly the same 23 successful programs when each check was required to pass on every input. Scoring the rendered video alone would therefore give the same binary labels as scoring the decoded event graph alone. A common upstream error can make these tests redundant for distinguishing submissions in this sample.
+
+\begin{figure}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\setlength{\fboxsep}{2pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l*{6}{c}@{}}
+\toprule
+ & D1 & D2 & D3 & D4 & D5 & D6\\
+\midrule
+Beacon & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{black!12}{\makebox[20pt]{\color{black}\small S\,\textbf{X}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} \\
+Fade & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{black!12}{\makebox[20pt]{\color{black}\small S\,\textbf{X}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small S\,\textbf{F}}} \\
+Duet & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small S\,\textbf{F}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small S\,\textbf{F}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small S\,\textbf{F}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} \\
+Mirror & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} \\
+Canon & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small S\,\textbf{F}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} \\
+\bottomrule
+\end{tabular}
+\par\medskip
+\begin{tabular}{@{}l*{6}{c}@{}}
+\toprule
+ & H1 & H2 & H3 & H4 & H5 & H6\\
+\midrule
+Beacon & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} \\
+Fade & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} \\
+Duet & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} \\
+Mirror & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} \\
+Canon & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small D\,\textbf{F}}} & \colorbox{navy!12}{\makebox[20pt]{\color{navy}\small S\,\textbf{O}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small S\,\textbf{F}}} & \colorbox{teal!12}{\makebox[20pt]{\color{teal}\small P\,\textbf{F}}} & \colorbox{rust!12}{\makebox[20pt]{\color{rust}\small S\,\textbf{R}}} \\
+\bottomrule
+\end{tabular}
+\caption{Each column is one development (top) or held-out (bottom) device. The first letter marks direct evidence (D), partial evidence (P) or noisy phase sweeps (S). The bold letter marks a full pass (F), correct outputs with a failed boot check (O), runtime errors or mismatches resolved by the replacement (R), or another failure (X). Only F earns credit.}
+\label{fig:matrix}
+\end{figure}
+
+\begin{table}[ht]
+\centering
+\caption{Number of initial sets with at least one viable command, summed over the generated takes. Joint only counts sets with no viable command using either sensor alone. History counts sets where joint feedback suffices but a policy restricted to the last reading does not.}
+\label{tab:assets}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Split & Sets & Blind & Vision & Sound & Joint & Joint only & History\\
+\midrule
+Dev & 18,240 & 13,748 & 14,013 & 14,131 & 14,655 & 460 & 1,659 \\
+Held out & 18,240 & 13,536 & 13,867 & 13,941 & 14,562 & 491 & 1,750 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{When are both sensors necessary?}
+For 491 held-out initial sets, joint feedback makes control possible when either sensor alone fails. Of these, 450 come from deliberately constructed separation cases and 41 from the other generated cases. Table~\ref{tab:assets} describes the task population. The entries are correlated because different starting sets share an underlying graph. The fraction reflects the generator and should not be read as the frequency of such cases in deployed systems.

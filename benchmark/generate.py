@@ -34,7 +34,7 @@ def extract(text):
     return fenced.group(1).strip() if fenced else text
 
 
-def request_completion(model, prompt, tokens, instruction=None):
+def request_completion(model, prompt, tokens, instruction=None, *, thinking=False):
     messages = [{"role": "user", "content": prompt}]
     if instruction:
         messages.insert(0, {"role": "system", "content": instruction})
@@ -45,6 +45,10 @@ def request_completion(model, prompt, tokens, instruction=None):
         "thinking": {"type": "disabled"},
     }
     key = os.environ.get("DEEPSEEK_API_KEY")
+    if thinking:
+        body["thinking"] = {"type": "enabled"}
+        body["reasoning_effort"] = "high"
+        body.pop("temperature")
     if not key:
         raise RuntimeError("Set DEEPSEEK_API_KEY for uncached generation")
     request = urllib.request.Request(
@@ -55,7 +59,7 @@ def request_completion(model, prompt, tokens, instruction=None):
     start = time.monotonic()
     for attempt in range(1, 4):
         try:
-            with urllib.request.urlopen(request, timeout=150) as response:
+            with urllib.request.urlopen(request, timeout=900 if thinking else 150) as response:
                 result = json.load(response)
             break
         except urllib.error.HTTPError as error:

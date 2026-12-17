@@ -1,0 +1,77 @@
+{
+  "axes": [
+    "base",
+    "A",
+    "B",
+    "AB",
+    "ties",
+    "shift",
+    "boundary",
+    "transfer"
+  ],
+  "checks": [
+    "evidence",
+    "events",
+    "decision",
+    "certificate",
+    "video",
+    "audio",
+    "patch"
+  ],
+  "domains": {
+    "fleet": [
+      "Dock balancing",
+      "vehicle inventory",
+      "traffic sensor",
+      "gate pulses",
+      "rebalance"
+    ],
+    "grid": [
+      "Island microgrid",
+      "battery charge",
+      "solar exposure",
+      "demand tone",
+      "discharge"
+    ],
+    "habitat": [
+      "Acoustic wildlife station",
+      "detector readiness",
+      "canopy contrast",
+      "call energy",
+      "listen"
+    ],
+    "reservoir": [
+      "Catchment dispatch",
+      "water level",
+      "rain gauge",
+      "pump vibration",
+      "release"
+    ],
+    "rover": [
+      "Survey rover",
+      "ring position",
+      "terrain grade",
+      "wheel slip",
+      "advance"
+    ],
+    "stage": [
+      "Projection rehearsal",
+      "scene index",
+      "light cue",
+      "beat strength",
+      "cue"
+    ]
+  },
+  "objectives": {
+    "cycle": "## Periodic constrained dispatch\nPlan T=8*cycles commands. At tick t use i=t%8 and the announced mode\nh=rows[i][0]. Start at x=start and require the state after tick T-1\nto equal start. The next state is z. Reward is r minus switch if u\ndiffers from the previous command. Previous at tick 0 means tick T-1.\nUse command 1 exactly quota times. Circular constraints on EVERY triple\nof consecutive commands, including those spanning the seam, are as follows.\nThe triple must contain a nonzero command and at most one 2. Adjacent\ncommands cannot both be 1, including across the seam.\n\nMaximize total reward. Distinct strings are distinct schedules, including\nrotations when their strings differ. Return decision as\n[best_reward,number_of_maximizers_modulo_1000000007,lexicographically_smallest_maximizing_command_list].\nIf infeasible use [null,0,[]]. For i=0..7, certificate[i] is a list\nin increasing t=i,i+8,... below T. Its entry for t is a list for u=0,1,2\nof [best_reward_if_forced,number_of_maximizers_if_forced_modulo_1000000007]\nwhen command u is required at tick t. Use [null,0] for an infeasible\nconstraint. Optimize afresh under each constraint. Only rows[i][0] is\nused here. Input sizes are small but enumerating all 3**T strings is not.",
+    "probe": "## Active diagnosis with one unreliable reading\nThe fixed hidden mode h is one of 0..7. Probe i resets to x=rows[i][0],\nuses u=rows[i][1], and returns observation o from events[i][h][x][u].\nIts fee is rows[i][2] plus switch if the last probe was in a different\nbank (bank = i%3). There is no initial switch fee. Repetition is allowed.\nThe signature of h is its eight truthful probe bits in probe order.\n\nIdentify the true SIGNATURE, even if the instrument may invert at most\none answer over the entire interaction. Maintain candidates (h,l) with\nl lies used, initially (h,0) for all h. On receiving bit d add int(d!=o)\nto l for each candidate and discard those above 1. Stop immediately when\nall remaining modes have the same signature. Empty branches are absent.\nTo ensure progress, a probe is legal only when every nonempty child has\nstrictly smaller potential, the sum of 2-l over remaining candidates.\nIf unsolved, some probe distinguishes two remaining signatures.\n\nMinimize worst total fee over all possible observations. Return decision\nas [minimum_fee,number_of_optimal_trees_modulo_1000000007].\nA tree chooses a probe at each nonterminal history and a subtree for\neach possible reported bit, with bit labels distinguished. A terminal has\none tree. Count ALL minimizing trees. A branch may spend spare budget\neven if its subtree is locally suboptimal. For each i, certificate[i]\nis [minimum_fee_if_first_i,number_of_trees_with_first_i_at_the_GLOBAL_minimum_modulo_1000000007].\nFor an illegal first probe or a terminal root use [-1,0].",
+    "shield": "## Robust feedback under persistent uncertainty\nThe adversary selects h in 0..7 once at reset. Its initial state is\nrows[h][0]. Neither is revealed. The controller starts with fuel units\nof energy, capped at 4. Each tick choose u no greater than current energy,\nthen update energy to min(4, energy-u+int(u==0)). At t use i=t%8.\nApply events[i][h][x][u], update x to z and observe ONLY o. The earned\nreward r, state and mode stay hidden. Deduct switch from reward when\nthe command changes from the previous tick. No deduction at tick zero.\nEach possible h accumulates its own total reward over the full horizon.\n\nA deterministic policy can use its entire command and observation history.\nIt must pick one action per reachable history. No choice is counted on\nimpossible branches. Count different policies on their induced trees, with\ndistinct bit labels on branches. Maximize minimum accumulated reward over h.\nFor each i=0..7, independently solve the prefix horizon L=depth+i after a\nfresh reset. certificate[i] is a list for u=0,1,2 of\n[best_guaranteed_total_if_first_u,number_of_policies_attaining_that_forced_optimum_modulo_1000000007].\nUse [null,0] for an unaffordable command. Count every tree achieving\nthe guaranteed total, including policies with slack on easier branches.\nReturn decision for the longest horizon only as [best_guaranteed_total,\nbitmask_of_all_optimal_first_commands,number_of_optimal_policies_modulo_1000000007].\nCommand u sets bit 2**u. A positive count can be zero modulo the modulus.\nOnly rows[h][0] is used here."
+  },
+  "split": "development",
+  "tiers": {
+    "partial": "Four singleton measurements plus exact group counts",
+    "phase": "Three ten-reading parity sweeps, one inversion per sweep"
+  },
+  "unit": "Independent wiring and device per task. One program per task.",
+  "version": "0.4.1"
+}

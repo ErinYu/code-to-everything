@@ -1,0 +1,36 @@
+{
+  "manifest": "d0b5ae20cef749e8846568cb99b4c84c34fa31355018d50baa93a1e465ea55a2",
+  "protocol": {
+    "catalog": "068a8abd3c9a084d9c49babc92a510343f47a7126dcdc52d95c5e3283e963c15",
+    "prefix": "8fcebaf929e29e9dc572936ec5ac301f488ff2a3ae1f03392fbabf932bf238ac",
+    "models": [
+      "gpt-6.3-astra",
+      "gpt-6.2-astra",
+      "deepseek-v4-pro",
+      "deepseek-flash"
+    ],
+    "format": "entire source or one fenced block",
+    "n": 1,
+    "tools": false,
+    "deepseek": {
+      "temperature": 0,
+      "thinking": false,
+      "max_tokens": 12288
+    },
+    "codex": {
+      "effort": "medium"
+    },
+    "primary": "all checks on all 8 inputs",
+    "timeout_seconds": 20,
+    "unit": "task",
+    "split": "private"
+  },
+  "partial": 6,
+  "phase": 12,
+  "n": 18,
+  "unit": "one unseen device per task",
+  "target": [
+    0.3,
+    0.5
+  ]
+}

@@ -10,6 +10,46 @@ TECTONIC_FLAGS ?= --only-cached
 .PHONY: harbor-v03 harbor-v03-check harbor-v03-controls
 .PHONY: harbor-v031 harbor-v031-check harbor-v031-controls
 .PHONY: harbor-v032 harbor-v032-check harbor-v032-controls preprint preprint-sources
+.PHONY: harbor-v04 harbor-v04-check harbor-v04-controls v04-analysis
+.PHONY: harbor-v041 harbor-v041-check harbor-v041-controls v041-analysis
+
+harbor-v041:
+	$(PY) -B -m benchmark.v041.build
+
+harbor-v041-check:
+	$(PY) -B -m benchmark.v041.build --check
+	$(PY) -B -m benchmark.v041.check
+
+harbor-v041-controls:
+	set -e; for control in oracle blank frozen; do \
+	  $(PY) -B -m benchmark.v03.grade --routing --run runs/v041-controls --control $$control; \
+	done
+
+v041-analysis:
+	$(PY) -B -m benchmark.v041.analysis
+
+harbor-v04:
+	$(PY) -B -m benchmark.v04.build
+	$(PY) -B -m benchmark.v04.hardware
+	$(PY) -B -m benchmark.v04.hardware --channels
+
+harbor-v04-check:
+	$(PY) -B -m benchmark.v04.build --check
+	$(PY) -B -m benchmark.v04.hardware --check
+	$(PY) -B -m benchmark.v04.hardware --channels --check
+	$(PY) -B -m benchmark.v04.check
+	$(PY) -B -m benchmark.v04.validate
+
+harbor-v04-controls:
+	set -e; for track in fusion firmware channels; do \
+	  for control in oracle blank frozen; do \
+	    $(PY) -B -m benchmark.v03.grade --$$track --run runs/v04-controls/$$track --control $$control; \
+	  done; \
+	done
+
+v04-analysis:
+	$(PY) -B -m benchmark.v04.analysis
+	$(PY) -B -m benchmark.v04.analysis --thinking
 
 preprint:
 	mkdir -p output/pdf

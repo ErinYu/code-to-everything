@@ -29,6 +29,48 @@ The [data guide](docs/data.md) describes the public split and file hashes. The [
 
 ## Code2Everything in Harbor
 
+### v0.4.1 wiring and planning challenge
+
+[54 public tasks (ZIP)](output/harbor-v041/code2everything-v0.4.1.zip?raw=1) · [Challenge protocol](docs/harbor-v041.md) · [Held-out outcomes and diagnostic counts](data/v0.4.1/outcomes.csv) · [Six-page research supplement](output/pdf/code2everything-v04.pdf)
+
+Pair each camera tile with its physical audio block before loading the controller. Infer the wiring from factory measurements, then plan and render a synchronized trace under changes to the recordings. This challenge follows the v0.4 study below. We fixed the mix of six exact-count and twelve noisy tasks before sampling these 18 new installations. Each configuration received one attempt per task without tools.
+
+| Configuration | Exact counts | Noisy parity | Pass@1 | Boot-only failures | Recovered / eligible |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | 6/6 | 3/12 | 9/18 (50.0%) | 9 | 9/9 |
+| GPT-6.2 Astra | 6/6 | 0/12 | 6/18 (33.3%) | 12 | 12/12 |
+| DeepSeek V4 Pro | 0/6 | 0/12 | 0/18 (0.0%) | 0 | 0/9 |
+| DeepSeek Flash | 0/6 | 0/12 | 0/18 (0.0%) | 0 | 2/14 |
+
+GPT-6.3 Astra passed **9/18 (50.0%)** on this challenge, within the 30–50% target. This small follow-up has its own denominator. The broader v0.4 study below remains at 69/72 for that configuration. Both GPT runs requested medium reasoning. DeepSeek ran with thinking disabled. Compute budgets differ.
+
+Across all 90 new prompts, GPT-6.3 Astra passed 78 (86.7%). This descriptive total exceeds the earlier difficulty target. The challenge alone reached it. The studies were designed sequentially and use different task mixes.
+
+A boot-only failure passes all runtime checks but supplies the wrong or missing table at startup. Both GPT configurations produced correct runtime outputs on all 18 tasks. For every valid but wrong table, we replaced only the literal and repeated all eight inputs. Recovery is a separate diagnostic. Each DeepSeek model had one execution timeout. Both affected programs failed on all seven other inputs too.
+
+Run `make harbor-v041 harbor-v041-check v041-analysis` after setup.
+
+### v0.4 sensor fusion and controller synthesis
+
+[Planning ZIP · 108](output/harbor-v04/code2everything-v0.4.zip?raw=1) · [Firmware ZIP · 54](output/harbor-v04-firmware/code2everything-firmware-v0.4.zip?raw=1) · [Matched evidence ZIP · 54](output/harbor-v04-channels/code2everything-channels-v0.4.zip?raw=1)
+
+[Protocol and taxonomy](docs/harbor-v04.md) · [Four-model supplement](output/pdf/code2everything-v04.pdf) · [Outcomes](data/v0.4/outcomes.csv) · [Thinking control](data/v0.4/thinking.csv)
+
+The release includes 216 public prompts and 72 held-out prompts. In the first experiment a program must decode images and sound, plan under partial information, and render an audit trail. The other two experiments test controller synthesis from calibration records. The final 18 prompts show six devices under three measurement protocols. We use every completed first response, with no tools or test feedback.
+
+| Configuration | Planning | Firmware | Matched evidence | All prompts |
+| --- | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | 36/36 | 18/18 | 15/18 | 69/72 (95.8%) |
+| GPT-6.2 Astra | 35/36 | 18/18 | 16/18 | 69/72 (95.8%) |
+| DeepSeek V4 Pro | 0/36 | 2/18 | 0/18 | 2/72 (2.8%) |
+| DeepSeek Flash | 10/36 | 1/18 | 0/18 | 11/72 (15.3%) |
+
+GPT runs requested medium reasoning effort. The main DeepSeek runs disabled thinking. In a separate control on the 18 matched prompts, enabling high reasoning effort gave V4 Pro 6/18 and Flash 8/18. These settings have different compute budgets. The overall fraction describes this particular prompt mix. The matched prompts share devices, and the later panels were added after observing high pass rates.
+
+GPT-6.3 Astra passed all 36 planning tasks. Removing the pre-start wiring check and changing the planning objectives left this panel too easy for that configuration. The earlier 30–50% target was missed. A deterministic enumerator solved all 144 public and private controller prompts from their records. These runs do not establish difficulty for agents with a local interpreter.
+
+Run `make setup`, `make harbor-v04`, `make harbor-v04-check` and `make v04-analysis`. Keep solutions and hidden cases outside the model workspace.
+
 ### v0.3.2 audiovisual strategy tasks
 
 [Download 30 public tasks (ZIP)](output/harbor-v032/code2everything-v0.3.2.zip?raw=1) · [Design and scoring](docs/harbor-v032.md) · [Paper](output/pdf/code2everything-inference.pdf) · [TeX sources](output/arxiv/code2everything-inference.zip?raw=1) · [Observations](paper/arxiv/observations.csv)

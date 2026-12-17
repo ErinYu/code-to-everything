@@ -64,7 +64,9 @@ def verify(dest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--private", action="store_true")
-    parser.add_argument("--challenge", action="store_true", help="Use the v0.3.1 challenge")
+    version = parser.add_mutually_exclusive_group()
+    version.add_argument("--challenge", action="store_true", help="Use the v0.3.1 challenge")
+    version.add_argument("--strategy", action="store_true", help="Use the v0.3.2 strategy games")
     parser.add_argument("--control", choices=["oracle", "blank", "frozen"])
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--workers", type=int, default=2)
@@ -73,6 +75,9 @@ def main():
     dest = PRIVATE/"harbor" if args.private else PUBLIC
     if args.challenge:
         from benchmark.v031 import seeds
+        dest = seeds.PRIVATE/"harbor" if args.private else seeds.PUBLIC
+    if args.strategy:
+        from benchmark.v032 import seeds
         dest = seeds.PRIVATE/"harbor" if args.private else seeds.PUBLIC
     queries = verify(dest)
     if args.only:
@@ -92,8 +97,9 @@ def main():
         elif args.control:
             source = (task/"solution/reference.py").read_bytes()
             if args.control == "frozen":
+                fixed = b"gain=0, gap=0" if args.strategy else b"gain=4, gap=2"
                 source = source.replace(b"solve(json.load(sys.stdin))",
-                                       b"solve(dict(json.load(sys.stdin), gain=4, gap=2))")
+                                       b"solve(dict(json.load(sys.stdin), "+fixed+b"))")
         else:
             source = (args.run/"submissions"/(key+".py")).read_bytes()
         output = folder/(key+".json")

@@ -1,0 +1,149 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1.06in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor}
+\usepackage{hyperref}
+\definecolor{navy}{RGB}{22,51,75}
+\definecolor{teal}{RGB}{0,102,105}
+\definecolor{rust}{RGB}{165,69,27}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,pdfauthor={Ailing Yu},
+pdftitle={Separating Inference from Execution in Audiovisual Code Generation}}
+\newcommand{\bench}{Code2Everything}
+\newcommand{\pct}[1]{#1\%}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Inf}{\operatorname{Inf}}
+\newcommand{\figlabel}[1]{{\sffamily\bfseries\color{navy}#1}}
+\newcommand{\tabhead}[1]{{\sffamily\small\bfseries #1}}
+\newcommand{\artifact}{\href{https://github.com/ErinYu/code-to-everything}{github.com/ErinYu/code-to-everything}}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\parindent}{1.1em}
+\setlength{\parskip}{2pt}
+\raggedbottom
+\input{measurements}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\color{navy} Separating Inference from Execution\\[3pt]
+in Audiovisual Code Generation\par}
+\vspace{10pt}
+{\large \AuthorLine\par}
+\vspace{4pt}
+{\small \artifact\par}
+\end{center}
+\begin{abstract}
+A program that generates the wrong sound may have a correct synthesizer and a wrong assumption about its inputs. We study this distinction by making one assumption inspectable. A model must infer an eight-port connection map from commissioning records and write a program that decodes images and audio, checks a control objective on infinite paths and renders a synchronized diagnostic loop. We evaluate the frozen program twice, once as submitted and once with only the map literal replaced when eligible. The second execution tests whether this single intervention suffices for the entire program to pass. \AbstractResult{} The model receives text and writes code without tools. Its programs process the binary media. A single model and a small set of synthetic devices limit the scope of the findings.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a stage operator asks whether every recurring flash can be accompanied by a recurring accent. In a test recording the two events coincide. On tour the operator can see only a projection lamp and a microphone indicator. Two different physical paths may generate the same sequence of readings. A controller that selects the next cue using the true hidden state would look convincing during a demonstration and be impossible to deploy.
+
+Now suppose an otherwise valid implementation reverses two microphone feeds. One wiring decision can change the inferred state graph, the computed controller, the rendered frame and the audio sample derived from that frame. Counting four failed checks does little to distinguish this failure from four independent implementation errors. This problem is especially acute when a benchmark rewards only complete programs.
+
+We introduce a controlled intervention on the program itself. The installation reads an eight-entry routing table before any code runs. A programmer must infer that table from evidence, commit to it in the source and then use the same configuration for unseen recordings. The evaluator can replace the table while preserving the rest of the submitted bytes. A successful replay shows that the replacement was sufficient on the tested inputs. A failed replay leaves several explanations open, including duplicated assumptions elsewhere in the code.
+
+Our contributions are a paired evidence design with an identifiable latent map, a finite evaluator for audiovisual control under partial observation, and a measurement of how often one source-level change recovers a failed submission. We make reference solutions, test generators, public tasks and aggregate analysis available with \bench{} v0.3.2. We separate model failures, verifier failures and the effect of the execution limit.
+
+\section{A program with an observable commitment}
+\label{sec:task}
+
+A task pairs a device with a temporal objective. The device specifies a mixing law for eight logical ports. Each device--objective pair has its own routing table $p$, fixed across all recordings for that task. The author receives the objective and a textual record of synchronized light and sound probes. At evaluation time a program reads previously unseen PNG and stereo WAV recordings encoded in JSON. It must return the physical event graph, four viability tables, counts of restricted policies, an RGB image atlas and a stereo loop. Figure~\ref{fig:pipeline} shows where the evaluator intervenes.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(436,106)
+\small
+\put(0,72){\framebox(97,26){Probe records}}
+\put(98,85){\vector(1,0){21}}
+\put(120,72){\framebox(98,26){\figlabel{Literal $p$}}}
+\put(169,71){\vector(0,-1){30}}
+\put(0,14){\framebox(97,26){PNG and WAV}}
+\put(98,27){\vector(1,0){21}}
+\put(120,14){\framebox(98,26){Event graph}}
+\put(219,27){\vector(1,0){19}}
+\put(239,14){\framebox(92,26){Viable actions}}
+\put(332,27){\vector(1,0){18}}
+\put(351,14){\framebox(84,26){RGB, PCM}}
+\put(239,85){\color{rust}\vector(-1,0){20}}
+\put(244,75){\makebox(176,20)[l]{\color{rust}Evaluator substitutes $p^\star$}}
+\put(244,55){\makebox(176,18)[l]{\footnotesize All other source bytes stay fixed.}}
+\end{picture}
+\caption{The author commits to a map before execution. During a diagnostic replay the evaluator changes one literal in a copy of the source. The replay receives the same recordings and the same resource budget.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{When the map is identifiable}
+
+Let $P=\{0,\ldots,7\}$ and $p$ be a permutation of $P$. A probe illuminates a set $I\subseteq P$ of logical ports and monitors a set $J\subseteq P$ of feeds. Its ideal count is
+\[
+        c_p(I,J)=\sum_{i\in I}\one\{p(i)\in J\}.
+\]
+For example, a light pulse on ports $\{0,3\}$ and a receiver monitoring $\{2,5\}$ give count one if exactly one of the two routes reaches those feeds. A single observation of this kind cannot tell us which of the two ports was heard.
+
+\input{evidence}
+
+\paragraph{Identifiability check.}
+Let $\mathcal{C}(D)$ be the set of permutations consistent with all records $D$ under the declared observation law. We enumerate all $8!=40{,}320$ permutations and keep an instance only if $\mathcal{C}(D)=\{p^\star\}$, where $p^\star$ is the planted routing. This criterion guarantees uniqueness within the stated hypothesis class. It makes no assumption about how difficult the inference will be for a particular author. A solver with a Python interpreter can perform the same search.
+
+\subsection{From the two recordings to a game}
+
+An edge in the hidden machine is indexed by its source state, a binary command, a routing code and a tile index. The tile addresses an $8\times8$ RGB patch and eight stereo sample frames. The decoder compares the sums of the two diagonals of each color plane. It extracts left and right DC signs and the sign of the alternating component of the stereo difference. Two auxiliary bits come from an image channel and a PCM sample. The routing permutation assigns the eight physical readings to logical ports. Two gated interactions and a device-specific sequence of Boolean operations mix these signals.
+
+Each edge yields a destination, three physical flags $(V,A,C)$ and two indicator bits $(x,y)$. The flags designate a flash, an accent and an auxiliary detector event. The indicators can be imperfect proxies for these events. We evaluate all four sensor modes on the same physical graph. They expose a constant, $x$, $y$ or the ordered pair $(x,y)$. This lets us distinguish the value of an additional sensor for control from the effect of changing the physical scene.
+
+\section{Universal control from imperfect observations}
+\label{sec:game}
+
+In each of eight takes the device has $n\in\{2,3,4\}$ states and two commands. For a nonempty starting set $S$, the environment chooses an initial state in $S$. The installation receives no reading at reset. On each step the controller chooses a command $u$, the environment selects a compatible outgoing edge and the controller receives its observation. There are no dead ends. The controller knows the decoded graph and $S$. Its next command can depend only on its past commands and received observations.
+
+Write $\Inf(F)$ for the proposition that flag $F$ occurs infinitely often on a particular physical path. Table~\ref{tab:objectives} gives the five objectives. For each sensor mode $m$ and initial set $S$ we require the mask
+\[
+ H_m(S)=\sum_{u=0}^{1}2^u\,
+ \one\big\{\exists\pi\ \text{starting with }u\quad
+       \forall \rho\in\mathrm{Runs}(S,\pi,m),\ \rho\models\varphi\big\}.
+\]
+All indistinguishable histories must receive the same next command. The order of quantifiers is essential. The controller may have memory, and its history need not determine the actual hidden state.
+
+\begin{table}[ht]
+\centering
+\caption{The contract is tested separately on each physical path. In the right column, $F$ means finitely many events and $I$ means infinitely many.}
+\label{tab:objectives}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+\tabhead{Contract} & \tabhead{Required property} & \tabhead{Witness of failure}\\
+\midrule
+Beacon & $\Inf(V)\land\Inf(A)$ & $F(V)$ or $F(A)$\\
+Fade & $\neg\Inf(C)$ & $I(C)$\\
+Duet & $\Inf(V)\Rightarrow\Inf(A)$ & $I(V)$ and $F(A)$\\
+Mirror & $\Inf(V)\Leftrightarrow\Inf(A)$ & Duet failure in either direction\\
+Canon & $(\Inf(V)\land\Inf(A))\Rightarrow\Inf(C)$ & $I(V),I(A)$ and $F(C)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A separation between hearing and seeing.}
+Consider a Beacon machine where the environment may choose the next state $z\in\{0,1,2\}$ freely. Both flags occur exactly when the command agrees with the parity of the current state. The next indicators are $(0,0),(0,1),(1,1)$ for $z=0,1,2$, respectively. With both sensors the next command can use the XOR of the two indicators. Every step after the first then succeeds. With vision alone, states 0 and 1 have the same reading and opposite parities. With sound alone, the same holds for 1 and 2. Against any deterministic controller the environment can always choose the member of that pair whose parity will disagree with the next command. Either first command therefore wins with both sensors and neither wins with just one. This construction is included in the tests.
+
+\paragraph{A second separation concerns memory.}
+Let the next state equal the current command and let both flags fire when the command changes. Keep all observations constant. Alternation is a winning strategy for Beacon. Any controller whose post-initial action is a function only of the last observation eventually issues a constant command and loses. In addition to $H$, the evaluator requests the number $T_m(S)$ of successful restricted policies. We count assignments on all observation symbols, including symbols unreachable in a particular take. At most $2\cdot 2^4=32$ policies need to be checked per mode.
+
+\subsection{Reference solution}
+
+The reference follows the observation-based game formulation of Chatterjee et al.~\cite{chatterjee}. A belief tracks which physical states remain possible. A belief by itself does not reveal whether a recurring event can be traced along one consistent infinite path. For example, two disjoint loops may exhibit one flag each while neither path ever exhibits both.
+
+Each failure clause in Table~\ref{tab:objectives} can be checked by guessing a point after which a forbidden flag never appears and then looking for repeated visits to a sequence of required flags. With no forbidden flag, tracking may begin immediately. With no required flag, every transition is a visit. For Canon a two-phase counter waits for $V$ and then $A$ and emits a visit on completing a round. Simultaneous occurrences cause no problem because only infinite recurrence matters.
+
+\paragraph{Correctness argument.}
+Fix a command and observation word. A nondeterministic monitor guesses a compatible hidden path, one disjunct of the failure condition and a start of its final suffix. It discards a candidate on encountering a forbidden event. The monitor accepts exactly when one surviving candidate completes infinitely many rounds. In one direction that candidate gives a physical path violating the objective. Conversely, a violating path has a suffix after the last forbidden occurrence and supplies all the visits needed for acceptance.
+
+We determinize this monitor using an ordered forest with compact names, following Piterman's construction~\cite{piterman}. An implicit root retains the uncommitted belief. A new youngest cohort enters at each step. Older siblings retain duplicate states. A node resets when its children cover its surviving label. The minimum name deleted and the minimum name reset determine a parity priority, with deletions taking precedence at the same name. We reverse the priority order with an even offset to use the maximum recurring priority convention. The resulting game alternates between a controller command and a feasible observation. A winning controller must exclude every word accepted by the violation monitor. Every feasible infinite word has a compatible physical path by finite branching, and the monitor tracks the accepting paths among them. Solving the resulting perfect-information parity game by recursive attractors~\cite{zielonka} thus gives the required command masks.
+
+We evaluate the restricted policies separately. Fixing a policy gives a graph on physical state and next command. After unrestricted reachability, remove edges bearing a forbidden flag. A reachable recurrent component containing internal edges for all required visits witnesses a violation. The unrestricted prefix permits arbitrarily late cutoffs. This check also distinguishes arbitrarily late isolated conflicts from recurring conflicts.
+
+\paragraph{Rendering.}
+The diagnostic loop encodes $H$ and $T$ in eight tiled frames, using the previous and following takes in adjacent sensor modes. Each stereo channel uses a different viability table and reads a blue-channel value from the rendered frame. Audio samples interpolate across frame boundaries, including the wrap back to frame zero. The verifier compares decoded RGB values and signed PCM samples so that lossless encoder choices do not affect scores.
+
+\input{evaluation}
+\clearpage
+\input{references}
+\end{document}

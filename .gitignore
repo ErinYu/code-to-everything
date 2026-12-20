@@ -22,6 +22,7 @@ output/harbor-v03/
 output/harbor-v031/
 output/harbor-v032/
 output/harbor-v04*/
+output/harbor-v05/
 jobs/
 tmp/
 HANDOFF.md

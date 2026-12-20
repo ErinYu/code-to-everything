@@ -29,6 +29,26 @@ The [data guide](docs/data.md) describes the public split and file hashes. The [
 
 ## Code2Everything in Harbor
 
+### v0.5 tool-enabled audiovisual rack
+
+[152 public tasks (ZIP)](output/harbor-v05/code2everything-v0.5.zip?raw=1) · [Protocol and diagnostics](docs/harbor-v05.md) · [Panel commitment](data/v0.5/holdout.json) · [Held-out outcomes](data/v0.5/outcomes.csv) · [Action diagnostics](data/v0.5/actions.csv) · [DeepSeek budget probe](data/v0.5/budget.csv) · [Development pilots](data/v0.5/pilots.csv)
+
+Recover three or four independent 64-channel routing boards (port, affine clock mod 11, and 5-level permutation per row) from aligned PNG and stereo WAV recordings of chained, mixed, inverse-transformed, and detached-media runs, then submit `program.json` for nine hidden deployments (27 binary checks). Unlike v0.2–v0.4.1, each model operates a real offline Python 3.11 Docker sandbox (1 CPU, 1 GiB RAM, NumPy, Pillow) with stdout and public calibration feedback. We locked the 24 held-out installations and both interaction protocols in [commit `f71aeea`](https://github.com/ErinYu/code-to-everything/commit/f71aeea414b6df464a5b89d3c90d002deb9cf9f3) before model sampling.
+
+| Configuration | Actions | Other (4) | Inverse pairs (8) | Detached media (12) | Pass@1 (24) | Python errors | Capped | Timed out (3600s) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPT-6.3 Astra | 2 | 2/4 | 3/8 | 6/12 | **11/24 (45.8%)** | 11 | 0 | 1 |
+| GPT-6.2 Astra | 2 | 1/4 | 0/8 | 2/12 | **3/24 (12.5%)** | 15 | 0 | 1 |
+| DeepSeek V4 Pro | 2 | 1/4 | 0/8 | 0/12 | **1/24 (4.2%)** | 5 | 23 | 0 |
+| DeepSeek Flash | 2 | 1/4 | 0/8 | 0/12 | **1/24 (4.2%)** | 13 | 23 | 0 |
+| GPT-6.3 Astra (control) | 6 | 4/4 | 7/8 | 9/12 | **20/24 (83.3%)** | 6 | 0 | 0 |
+
+GPT-6.3 Astra passed **11/24 (45.8%)** in the primary two-action evaluation, inside the 30–50% target (11/23 = 47.8% excluding its single 3,600-second non-terminating script; 12/24 = 50.0% even under the hypothetical upper bound). In an independent six-action control on the same 24 installations, GPT-6.3 Astra reached **20/24 (83.3%)** with zero timeouts and lower median output tokens per episode (4,581 vs. 5,564), isolating interaction budget as a major lever alongside mechanism difficulty. Every submission passing public calibration across all 120 episodes also passed all 27 hidden checks (36/36).
+
+Both DeepSeek configurations (high reasoning effort, 32,768 completion tokens; `deepseek-flash` mapped to V4.1-Flash-1214 at collection) hit the token ceiling on reasoning without emitting code in 23/24 episodes. Separate diagnostics show that stripping trailing DSML markup on `deepseek-flash` recovered 8/10 syntax-error scripts offline with 0 net additional passes, and doubling the final turn budget to 65,536 tokens on four shared truncated prompts still yielded 0/4 passes for both DeepSeek models (4/4 capped on V4 Pro; 2/4 capped on Flash).
+
+Run `make harbor-v05 harbor-v05-check v05-analysis` after setup.
+
 ### v0.4.1 wiring and planning challenge
 
 [54 public tasks (ZIP)](output/harbor-v041/code2everything-v0.4.1.zip?raw=1) · [Challenge protocol](docs/harbor-v041.md) · [Held-out outcomes and diagnostic counts](data/v0.4.1/outcomes.csv) · [Six-page research supplement](output/pdf/code2everything-v04.pdf)

@@ -1,0 +1,9 @@
+model,family,device,max_tokens,completion_tokens,reasoning_tokens,capped,empty_response,python_error,submitted,passed
+deepseek-v4-pro,vault,1,65536,65536,65536,1,1,0,0,0
+deepseek-v4-pro,duplex,1,65536,65536,65536,1,1,0,0,0
+deepseek-v4-pro,master,1,65536,65536,65536,1,1,0,0,0
+deepseek-v4-pro,track,1,65536,65536,65536,1,1,0,0,0
+deepseek-flash,vault,1,65536,39140,34630,0,0,1,0,0
+deepseek-flash,duplex,1,65536,65536,65536,1,1,0,0,0
+deepseek-flash,master,1,65536,60209,49477,0,0,0,1,0
+deepseek-flash,track,1,65536,65536,65536,1,1,0,0,0

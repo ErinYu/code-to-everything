@@ -67,7 +67,7 @@ def tool_image():
         return image(root)
 
 
-def execute(container, env, cache, code, turn, seconds=900):
+def execute(container, env, cache, code, turn, seconds=900, *, record_timeout=False):
     fixed = {name: (env / name).read_bytes() for name in PUBLIC}
     files = {k: base64.b64encode(b).decode() for k, b in {**cache, **fixed}.items()}
     req = dict(files=files, fixed=list(fixed), code=code, script=f"turn{turn}.py")
@@ -108,7 +108,26 @@ def execute(container, env, cache, code, turn, seconds=900):
         )
     except subprocess.TimeoutExpired:
         subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=30)
-        raise
+        if not record_timeout:
+            raise
+        changed = dict(cache)
+        fit = False
+        verdict = f"Timed out after {seconds}s watchdog."
+        if OUTPUT in changed:
+            try:
+                check = lab.check(json.loads(changed[OUTPUT]), env)
+                verdict = f"Timed out after {seconds}s watchdog. Prior columns: {check}"
+                fit = not any(check.values())
+            except (ValueError, TypeError, RecursionError, IndexError, OverflowError) as e:
+                verdict = f"Timed out after {seconds}s watchdog. Prior program.json invalid: {str(e)[:150]}"
+        return changed, dict(
+            stdout="",
+            exit=124,
+            calibration=verdict,
+            fit=fit,
+            timed_out=True,
+            watchdog_seconds=seconds,
+        )
     if proc.returncode:
         raise RuntimeError("Tool infrastructure failure " + str(proc.returncode))
     res = json.loads(proc.stdout)

@@ -81,7 +81,7 @@ def write(path, obj):
         f.write(canonical(obj))
 
 
-def episode(task, model, dest, container, live=False, limit=ACTIONS):
+def episode(task, model, dest, container, live=False, limit=ACTIONS, *, seconds=900, record_timeout=False):
     dest.mkdir(parents=True, exist_ok=True, mode=0o700)
     lock = dict(
         task=task.name,
@@ -127,7 +127,15 @@ def episode(task, model, dest, container, live=False, limit=ACTIONS):
         if not trace.exists():
             if container is None:
                 raise RuntimeError("Cannot execute tools in audit mode")
-            updated, feedback = execute(container, task / "environment", work, code, turn)
+            updated, feedback = execute(
+                container,
+                task / "environment",
+                work,
+                code,
+                turn,
+                seconds=seconds,
+                record_timeout=record_timeout,
+            )
             write(
                 trace,
                 dict(

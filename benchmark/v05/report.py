@@ -27,6 +27,7 @@ FIELDS = [
     "python_errors",
     "protocol_events",
     "capped",
+    "timed_out",
     "output_tokens",
     "submitted",
     "valid",
@@ -70,7 +71,7 @@ def audit(task, model, folder, limit):
     summary = episode(task, model, folder, None, False, limit=limit)
     if n != summary["actions"] or not 1 <= n <= limit:
         raise ValueError("Extra responses")
-    errors = protocols = capped = 0
+    errors = protocols = capped = timed_out = 0
     for turn in range(1, n + 1):
         reply = json.loads((folder / f"response-{turn}.json").read_bytes())["response"]
         trace = json.loads((folder / f"tool-{turn}.json").read_bytes())
@@ -78,9 +79,11 @@ def audit(task, model, folder, limit):
             raise ValueError("No completed model turn")
         if model.startswith("gpt-") and reply["effort"] != "medium":
             raise ValueError("GPT effort drift")
-        errors += int(trace["feedback"]["exit"] != 0)
+        is_timeout = bool(trace["feedback"].get("timed_out"))
+        errors += int(trace["feedback"]["exit"] != 0 and not is_timeout)
         protocols += int(bool(reply.get("native_events")))
         capped += int(reply["finish_reason"] == "length")
+        timed_out += int(is_timeout)
     source = (folder / "submitted.json").read_bytes()
     spec, cases = evidence(task)
     details = grade(source, spec, cases)
@@ -101,6 +104,7 @@ def audit(task, model, folder, limit):
         python_errors=errors,
         protocol_events=protocols,
         capped=capped,
+        timed_out=timed_out,
         submitted=int(bool(source)),
         valid=int(valid),
         calibrated=int(fits),
@@ -152,7 +156,10 @@ def validate(rows):
             or not 0 <= r["calibrated"] <= r["valid"]
             or r["output_tokens"] < 0
             or (n < r["action_limit"] and not r["calibrated"])
-            or any(not 0 <= r[k] <= n for k in ("python_errors", "protocol_events", "capped"))
+            or any(
+                not 0 <= r[k] <= n
+                for k in ("python_errors", "protocol_events", "capped", "timed_out")
+            )
             or any(not 0 <= r[k] <= len(AXES) * r["valid"] for k in CHECKS)
             or r["passed"] != all(r[k] == len(AXES) for k in CHECKS)
         ):

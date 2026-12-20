@@ -24,6 +24,8 @@ harbor-v05-check:
 v05-analysis:
 	$(PY) -B -m benchmark.v05.report --pilots
 	$(PY) -B -m benchmark.v05.report
+	$(PY) -B -m benchmark.v05.diagnose
+	$(PY) -B -m benchmark.v05.budget
 
 harbor-v041:
 	$(PY) -B -m benchmark.v041.build

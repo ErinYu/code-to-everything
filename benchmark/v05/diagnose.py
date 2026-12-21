@@ -107,7 +107,7 @@ def export(out, workers):
         writer.writerows(rows)
 
 
-def analyze(path):
+def read_actions(path):
     with path.open(newline="") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames != COLUMNS:
@@ -140,8 +140,13 @@ def analyze(path):
         replayed = any(int(r["trailer"]) for r in group)
         if sum(r["replay_pass"] != "" for r in group) != int(replayed):
             raise ValueError("Missing replay or unexpected diagnostic")
+    return rows
+
+
+def analyze(path):
+    rows = read_actions(path)
     for m, n in CONDITIONS:
-        group = [r for r in rows if key(r)[:2] == (m, n)]
+        group = [r for r in rows if (r["model"], int(r["action_limit"])) == (m, n)]
         affected = [r for r in group if r["trailer"] == "1"]
         print(
             m,

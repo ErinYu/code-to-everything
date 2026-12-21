@@ -5,7 +5,7 @@ import csv
 import json
 import os
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from benchmark.v03.grade import verify
@@ -54,11 +54,22 @@ def collect(model, limit, workers):
     def run(t):
         episode(t, model, folder / t.name, image, True, complete=complete)
 
+    failures = Counter()
     with ThreadPoolExecutor(workers) as pool:
-        list(pool.map(run, outstanding[:limit]))
+        jobs = [pool.submit(run, t) for t in outstanding[:limit]]
+        for job in as_completed(jobs):
+            error = job.exception()
+            if error is not None:
+                kind = type(error).__name__
+                failures[kind] += 1
+                print("Episode incomplete", kind, flush=True)
+    if failures:
+        raise SystemExit(f"Resume from saved actions. Unfinished episodes {dict(failures)}")
 
 
 def export(out):
+    if json.loads(LOCK.read_bytes()) != commitment():
+        raise ValueError("Follow-up commitment mismatch")
     all_tasks = tasks()
     rows = []
     for model in MODELS:

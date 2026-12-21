@@ -122,7 +122,7 @@ def export(out, live):
         w.writerows(rows)
 
 
-def analyze(path):
+def read_probes(path):
     with path.open(newline="") as stream:
         reader = csv.DictReader(stream)
         if tuple(reader.fieldnames) != FIELDS:
@@ -139,6 +139,11 @@ def analyze(path):
             or any(row[k] not in ("0", "1") for k in FIELDS[-5:])
         ):
             raise ValueError("Invalid response diagnostics")
+    return rows
+
+
+def analyze(path):
+    rows = read_probes(path)
     for m in MODELS_DS:
         print(m, {k: sum(int(r[k]) for r in rows if r["model"] == m) for k in FIELDS[-5:]})
 

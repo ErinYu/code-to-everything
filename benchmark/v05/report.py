@@ -143,8 +143,8 @@ def export(out):
     return rows
 
 
-def validate(rows):
-    want = {(m, lmt, k, i + 1) for m, lmt in CONDITIONS for k, n in PANEL.items() for i in range(n)}
+def validate(rows, conditions=CONDITIONS):
+    want = {(m, lmt, k, i + 1) for m, lmt in conditions for k, n in PANEL.items() for i in range(n)}
     got = {(r["model"], r["action_limit"], r["family"], r["device"]) for r in rows}
     if got != want or len(rows) != len(want):
         raise ValueError("Missing, duplicated or extra results")
@@ -222,10 +222,10 @@ def pilots(path=DATA / "pilots.csv"):
     return out
 
 
-def summarize(rows):
-    validate(rows)
+def summarize(rows, conditions=CONDITIONS):
+    validate(rows, conditions)
     out = {}
-    for m, limit in CONDITIONS:
+    for m, limit in conditions:
         group = [r for r in rows if r["model"] == m and r["action_limit"] == limit]
         out[f"{m}/{limit}"] = dict(
             total=counts(group),

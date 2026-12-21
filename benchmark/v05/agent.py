@@ -81,13 +81,24 @@ def write(path, obj):
         f.write(canonical(obj))
 
 
-def episode(task, model, dest, container, live=False, limit=ACTIONS, *, seconds=900, record_timeout=False):
+def episode(
+    task,
+    model,
+    dest,
+    container,
+    live=False,
+    limit=ACTIONS,
+    *,
+    seconds=900,
+    record_timeout=False,
+    complete=None,
+):
     dest.mkdir(parents=True, exist_ok=True, mode=0o700)
     lock = dict(
         task=task.name,
         model=model,
         files=fixed(task),
-        protocol=protocol(limit),
+        protocol=episode_protocol(model, limit),
         instruction=digest((task / "instruction.md").read_bytes()),
     )
     meta = dest / "lock.json"
@@ -107,9 +118,13 @@ def episode(task, model, dest, container, live=False, limit=ACTIONS, *, seconds=
                 raise RuntimeError("Missing action. Use --live with a bounded task count.")
             start = time.monotonic()
             response = (
-                codex(model, prompt, disable_extra=DISABLED)
-                if model.startswith("gpt-")
-                else request_completion(model, prompt, BUDGET, thinking=True)
+                complete(model, prompt)
+                if complete is not None
+                else (
+                    codex(model, prompt, disable_extra=DISABLED)
+                    if model.startswith("gpt-")
+                    else request_completion(model, prompt, BUDGET, thinking=True)
+                )
             )
             write(
                 reply, dict(prompt=signature, response=response, seconds=time.monotonic() - start)
@@ -178,6 +193,26 @@ def episode(task, model, dest, container, live=False, limit=ACTIONS, *, seconds=
         output_tokens=usage,
         calibration=feedback["fit"],
         source_sha256=digest(submission),
+    )
+
+
+def episode_protocol(model, limit):
+    if model in MODELS:
+        return protocol(limit)
+    from .providers import MODELS as extra
+
+    if model not in extra or limit != ACTIONS:
+        raise ValueError("Unknown follow-up condition")
+    policy = protocol(limit)
+    return dict(
+        models=list(extra),
+        reasoning="provider default",
+        max_tokens=BUDGET,
+        **{
+            k: v
+            for k, v in policy.items()
+            if k != "models" and not k.startswith(("gpt_", "deepseek_"))
+        },
     )
 
 

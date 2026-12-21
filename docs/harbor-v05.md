@@ -4,6 +4,8 @@ A venue has lost the configuration of a programmable rack. Its engineers recorde
 
 [Harbor development bundle](../output/harbor-v05/code2everything-v0.5.zip?raw=1) · [Taxonomy](../data/v0.5/taxonomy.json) · [Synthetic seeds](../data/v0.5/seeds.jsonl) · [Queries](../data/v0.5/queries.jsonl) · [Rubrics](../data/v0.5/rubrics.jsonl) · [Panel commitment](../data/v0.5/holdout.json) · [Per-episode outcomes](../data/v0.5/outcomes.csv) · [Action diagnostics](../data/v0.5/actions.csv) · [DeepSeek budget probe](../data/v0.5/budget.csv) · [Development pilots](../data/v0.5/pilots.csv)
 
+[Research supplement (PDF)](../output/pdf/code2everything-v05.pdf) · [Analysis source](../paper/v05/) · [Follow-up protocol](../data/v0.5/followup.json) · [Claude and Gemini outcomes](../data/v0.5/followup.csv)
+
 ## What a solver sees
 
 The solver gets one instruction, a PNG, a stereo WAV, two short JSON files and a public Python reader and simulator. A loop has eleven ticks. Each tick contains a 4 × 4 RGB tile and eight stereo sample pairs. The reader exposes the 48 visual and 16 audio channels as integer arrays. An audio signal can drive a pixel, and a color component can become sound. This tests symbolic reasoning over aligned media. It does not measure natural-image understanding or speech recognition.
@@ -45,7 +47,9 @@ The primary statistic is strict pass@1 on **all 24 held-out installations**. Eac
 
 The [pre-sampling commit](https://github.com/ErinYu/code-to-everything/commit/f71aeea414b6df464a5b89d3c90d002deb9cf9f3) fixes the two protocols and both split hashes. Four tasks sample line, vault, arena and aircheck once each. Eight use two instances of each inverse-pair configuration. Twelve use three of each detached-media configuration. All configurations see the same devices. The public set covers more settings and weights them evenly. The published panel intentionally emphasizes the harder ones.
 
-An episode stops early when the submission fits the public checks. Otherwise the last file at the end is final. A missing or invalid program fails. A Python exception returns feedback and consumes that action. A transport or infrastructure interruption leaves the episode pending. A 900-second default watchdog interruption leaves the episode pending for unchanged re-execution under `benchmark.v05.resume` with no new model calls; only a saved final action that still has not terminated after a 3,600-second watchdog is finalized under the separate `timed_out` counter. A completed API response that exhausted its token budget consumes an action, including when it contains no Python.
+An episode stops when a submission fits the public checks. Otherwise the last file is final. A missing or invalid program fails. Python exceptions and completed responses that exhaust the token allowance consume actions. Transport and infrastructure interruptions stay pending.
+
+The original commitment marks watchdog interruptions as unscored. The subsequent release replayed interrupted final scripts unchanged at 3,600 seconds and counted the two unresolved cases as failures, flagged under `timed_out`. We preserve those published scores and show the sensitivity to this decision below.
 
 The harness gives each model the same Python 3.11 interface. Each action starts a fresh offline Docker process with one CPU, 1 GiB of memory, NumPy and Pillow. A bounded set of regular files persists between actions. The model receives its scripts, up to 6,200 characters of output per action and a public consistency report. No solution, hidden case, credential or repository is mounted. The model can print decoded observations, test ideas and repair code. The public consistency check is a diagnostic. Deployment determines the score.
 
@@ -53,27 +57,48 @@ GPT configurations use medium effort through the Codex CLI. DeepSeek configurati
 
 ### Held-out results
 
-All 120 episodes across the four primary two-action configurations (96 episodes) and the separate six-action GPT-6.3 control (24 episodes) were completed on the frozen panel. No task is excluded from the denominator.
+The original study reports 96 two-action episodes across four configurations and 24 six-action control episodes. The denominator includes both unresolved watchdog cases. Python errors, caps and watchdog counts refer to actions. Each pass rate counts installations.
 
-| Configuration | Actions | Other (4) | Inverse pairs (8) | Detached media (12) | Pass@1 (24) | Calibrated | Python errors | Capped | Timed out (3600s) | Median output tokens |
+| Configuration | Actions | Other (4) | Inverse pairs (8) | Detached media (12) | Pass@1 (24) | Calibrated | Python errors | Capped actions | Timed out (3,600 s) | Median output tokens |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra | 2 | 2/4 | 3/8 | 6/12 | **11/24 (45.8%)** | 11 | 11 | 0 | 1 | 5,564 |
 | GPT-6.2 Astra | 2 | 1/4 | 0/8 | 2/12 | **3/24 (12.5%)** | 3 | 15 | 0 | 1 | 2,704 |
 | DeepSeek V4 Pro | 2 | 1/4 | 0/8 | 0/12 | **1/24 (4.2%)** | 1 | 5 | 23 | 0 | 36,154 |
-| DeepSeek Flash | 2 | 1/4 | 0/8 | 0/12 | **1/24 (4.2%)** | 1 | 13 | 23 | 0 | 33,058 |
-| GPT-6.3 Astra (control) | 6 | 4/4 | 7/8 | 9/12 | **20/24 (83.3%)** | 20 | 6 | 0 | 0 | 4,581 |
+| DeepSeek Flash | 2 | 1/4 | 0/8 | 0/12 | **1/24 (4.2%)** | 1 | 13 | 23 | 0 | 33,057.5 |
+| GPT-6.3 Astra (control) | 6 | 4/4 | 7/8 | 9/12 | **20/24 (83.3%)** | 20 | 6 | 0 | 0 | 4,580.5 |
 
-* **Primary target met without relying on timeouts.** GPT-6.3 Astra scored **11/24 (45.8%)** under the locked two-action protocol, inside the 30–50% target. Excluding its single 3,600-second non-terminating script gives 11/23 (47.8%), and even the hypothetical upper bound treating that task as a pass gives 12/24 (50.0%).
-* **Interaction budget strongly shifts pass rate.** Giving GPT-6.3 Astra up to six independent Python actions on the same 24 racks raised strict pass@1 from **45.8% to 83.3%** (+9 tasks, solving all 11 two-action passes plus 9 additional tasks, with 0 regressions) while lowering median output tokens per episode from 5,564 to 4,581.
-* **Public calibration predicts hidden deployment.** Across all 120 episodes, every submission that passed the public calibration check passed all 27 hidden deployment checks (36/36), while 0 of 4 valid-but-uncalibrated submissions passed deployment.
+* **Sensitivity to watchdogs.** GPT-6.3 scored **11/24 (45.8%)**. Excluding the interrupted final script gives 11/23 (47.8%). Counting it as a pass gives 12/24 (50.0%). The two-action target holds under all three conventions.
+* **Paired comparison.** GPT-6.3 passed **20/24 (83.3%)** in fresh six-action sessions. It kept all 11 passes and gained nine. Eight gains had no two-action submission. The ninth had a valid file that missed calibration. All nine fits appeared on actions four to six. Median reported output tokens fell from 5,564 to 4,580.5. Histories, strategies and input costs can change from the first action.
+* **Calibration and deployment.** Of 120 original episodes, 79 had no file, two had an invalid file and 39 had a valid program. All 36 public fits passed deployment. The other three valid programs missed calibration and failed the full suite.
+
+### Later two-action comparison
+
+We committed the [follow-up protocol](../data/v0.5/followup.json) in [`bd45d51`](https://github.com/ErinYu/code-to-everything/commit/bd45d5129306fd34f2778d5311f44c0b60fbe32d) after the original results and before sampling either additional provider. The 48 [follow-up episodes](../data/v0.5/followup.csv) use the same frozen installations. Each model started from scratch on each device. No follow-up score replaces an earlier outcome.
+
+| Configuration | Actions | Other (4) | Inverse pairs (8) | Detached media (12) | Pass@1 (24) | Files | Valid | Fit | Python errors | Capped actions | Watchdogs | Median output tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Claude Haiku 4.5 | 2 | 0/4 | 0/8 | 0/12 | **0/24 (0.0%)** | 1 | 1 | 0 | 15 | 0 | 0 | 267 |
+| Gemini 3.8 Flash | 2 | 1/4 | 0/8 | 0/12 | **1/24 (4.2%)** | 5 | 5 | 1 | 9 | 9 | 1 | 31,659 |
+
+Both configurations use native APIs with a requested output limit of 32,768 tokens per action and provider defaults for reasoning and sampling. Claude reports output tokens. For Gemini we add candidate and thought tokens when reported. The model receives the same task text and Python interface as the original panel. Each response contains a script to execute in the offline sandbox. The model sees the media through the code it runs.
+
+**Submission outcomes.** Six of 48 later episodes produced a file. All six programs were valid. The only public fit passed all 27 hidden checks. None of the five programs that missed calibration passed deployment.
+
+**Response diagnostics.** We added [action-level counts](../data/v0.5/followup-actions.csv) after observing the first responses. On 3 of 24 second actions, the Claude endpoint returned only `{}`. Python accepts this expression, which writes no file. In 3 of those episodes, the final submission was missing. The records cannot distinguish model behavior from a serving issue. Interpret this result as a measurement of the tested interface.
+
+Gemini reported a length stop on 9 of 24 second actions. On 5 of 48 actions, reported candidate plus thought tokens exceeded the requested limit. We retained the reported counts. A cap is determined by the provider's stop reason. Both providers experienced connection interruptions. We resumed incomplete work from saved turns without replacing any saved reply.
+
+**Watchdog sensitivity.** Gemini's final action on the second duplex device triggered the 900-second watchdog. The same saved script ran for another 3,600 seconds with no new generation and still produced no final submission. The frozen policy leaves this interruption unscored, giving **1/23 (4.3%)**. The table above follows the original release convention of **1/24 (4.2%)**. Treating the interruption as a success would give **2/24 (8.3%)**. The `timed_out` column preserves the distinction in both CSVs.
 
 ### Diagnostics and failure attribution
 
 Three separate diagnostics accompany the primary table without altering any primary score.
 
-1. **Long-running final scripts (`timed_out`).** Three of 120 episodes hit the 900-second default watchdog on their final action (`gpt-6.2/palindrome`, `gpt-6.2/aircheck`, `gpt-6.3/premiere`). Re-executing those saved scripts unchanged with a 3,600-second watchdog via `benchmark.v05.resume` (zero new generation calls) resolved `gpt-6.2/palindrome` via the 1 GiB container memory limit (`exit = -9`, counted in `python_errors`). The other two ran at 100% CPU for the full 3,600 seconds and are recorded under `timed_out = 1` with no submission. Static inspection confirms algorithmic non-termination rather than a valid solver cut short: `gpt-6.2/aircheck` produced an uncollapsed Stallings graph with zero relations and zero base-loop edges, backtracking over $3^{192}$ states with no path to emit `program.json`; `gpt-6.3/premiere` solved an incorrect permutation relation ($M^2 = R^{-1} M Q$ instead of $Q = M R^2$) by unbounded backtracking over $S_{64}$ (and GPT-6.3 also failed that same installation in the six-action control).
+The original CSV also records `protocol_events`. This counts actions with a native CLI tool event, including three GPT-6.3 two-action turns, one GPT-6.2 turn and 17 GPT-6.3 control turns. Native execution was disabled. The CLI recorded no tool name or status for these events. The evaluator ran the final Python script through the same sandbox and kept the event flag.
+
+1. **Long-running final scripts.** Three original final actions reached 900 seconds. Replaying the same scripts with `benchmark.v05.resume` required no new model requests. The GPT-6.2 palindrome script exited with code −9 under a 1 GiB memory limit. The GPT-6.2 aircheck and GPT-6.3 premiere scripts still had no submission at 3,600 seconds. Static inspection suggested large searches over unresolved constraints in aircheck and an incorrect permutation equation in premiere. A watchdog alone cannot establish non-termination. GPT-6.3 also failed that premiere installation in the six-action control.
 2. **DeepSeek trailing markup replay ([actions.csv](../data/v0.5/actions.csv)).** Only `deepseek-flash` appended literal trailing `</｜｜DSML｜｜ ...>` tags after Python code, affecting 10 first-turn actions. An offline replay (`benchmark.v05.diagnose`) that strips only that exact literal suffix recovered 8 of 10 scripts from syntax errors to clean execution (`exit = 0`), but only 1 of 10 replayed episodes passed (`line` device 1, which had already passed on turn 2 of the original episode, for 0 net additional passes).
-3. **DeepSeek 65,536-token completion probe ([budget.csv](../data/v0.5/budget.csv)).** Both DeepSeek models spent all 32,768 completion tokens on reasoning without emitting code in 23 of 24 episodes (V4 Pro: 1 on turn 1, 22 on turn 2; Flash: 23 on turn 2). On four shared truncated turn-2 prompts (`vault`, `duplex`, `master`, `track`), doubling `max_tokens` to 65,536 via `benchmark.v05.budget` left V4 Pro capped on 4/4 (0 code emitted, 0 passed) and Flash capped on 2/4, emitting code on 2/4 (`vault` exited with a Python error; `master` submitted an uncalibrated program) for **0/4 passes** on both models.
+3. **DeepSeek 65,536-token probe ([budget.csv](../data/v0.5/budget.csv)).** Each model exhausted its allowance on reasoning without emitting code on 23 actions. V4 Pro hit the limit on one first action and 22 second actions. Both actions were capped on the first palindrome device, leaving 22 distinct affected devices. Flash hit the limit on 23 second actions on 23 devices. On four shared truncated second prompts (`vault`, `duplex`, `master`, `track`), doubling the allowance left Pro capped on 4/4 and Flash capped on 2/4. Flash produced code twice, with a Python error on vault and an uncalibrated file on master. Both models passed **0/4**.
 
 ### Development pilots
 
@@ -130,3 +155,23 @@ For a fresh independent panel, run these commands in a clean checkout after the 
 ```
 
 Run `benchmark.v05.agent` with `--private --live`, an explicit model, worker count and task limit. Run the same command with `--extended` for the separate GPT-6.3 control. Repeating a command continues from saved turns. For the public pilot cohorts use `--pilot-actions N` in place of `--private`. Once every private configuration is complete, `benchmark.v05.report --export runs/new-results.csv` replays the scores without model calls. The public CSV supports recomputing the statistics, while the original private inputs and responses remain local.
+
+### Reproducing the later comparison
+
+Run `make v05-analysis` for the released tables or `.venv/bin/python -B -m benchmark.v05.followup` for the two added configurations alone. Both commands are offline. The [supplement sources](../paper/v05/) include instructions for rebuilding the PDF.
+
+To collect **new** episodes on a fresh panel, use a separate checkout and keep the published files intact in the release checkout. After private initialization above, save the JSON printed by `benchmark.v05.report --freeze` as `data/v0.5/holdout.json` in the new checkout. Move the released `followup.json` and `followup.csv` out of that checkout. Run `.venv/bin/python -B -m benchmark.v05.followup --freeze` before sampling the two additional models. Record the new commitments before making any requests. The runner refuses to mix panel fingerprints.
+
+The following optional commands make billable requests. Use trusted HTTPS roots with no credentials or query string. Set `ANTHROPIC_BASE_URL` and `ANTHROPIC_API_KEY` for Messages, or `GOOGLE_GEMINI_BASE_URL` and `GEMINI_API_KEY` for GenerateContent, in the calling environment. Never put secrets in task files. A limit of one runs the next unfinished task. Repeating with a limit of 24 fills the remaining tasks for that configuration. Export only after both are complete.
+
+```bash
+.venv/bin/python -B -m benchmark.v05.followup --live --model claude-haiku-4-5 --limit 1
+.venv/bin/python -B -m benchmark.v05.followup --live --model gemini-3.8-flash --limit 1
+.venv/bin/python -B -m benchmark.v05.followup --live --model claude-haiku-4-5 --limit 24
+.venv/bin/python -B -m benchmark.v05.followup --live --model gemini-3.8-flash --limit 24
+.venv/bin/python -B -m benchmark.v05.followup --export runs/new-followup.csv
+```
+
+The export checks saved prompts, tool traces, calibration and hidden scores locally. Only anonymous per-episode counts belong in the public CSV. Keep private installations, scripts, request metadata and tool logs local.
+
+To reconstruct the [later action counts](../data/v0.5/followup-actions.csv) in the new checkout, place the new episode export at `data/v0.5/followup.csv` and run `.venv/bin/python -B -m benchmark.v05.followup_actions --export runs/new-actions.csv`. This diagnostic checks each returned model identifier and reconciles each episode's action counts, errors, caps and token total. It requires no new requests.

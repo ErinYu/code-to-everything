@@ -33,9 +33,11 @@ The [data guide](docs/data.md) describes the public split and file hashes. The [
 
 [152 public tasks (ZIP)](output/harbor-v05/code2everything-v0.5.zip?raw=1) · [Protocol and diagnostics](docs/harbor-v05.md) · [Panel commitment](data/v0.5/holdout.json) · [Held-out outcomes](data/v0.5/outcomes.csv) · [Action diagnostics](data/v0.5/actions.csv) · [DeepSeek budget probe](data/v0.5/budget.csv) · [Development pilots](data/v0.5/pilots.csv)
 
+[Research supplement (PDF)](output/pdf/code2everything-v05.pdf) · [Analysis source](paper/v05/) · [Follow-up protocol](data/v0.5/followup.json) · [Claude and Gemini outcomes](data/v0.5/followup.csv)
+
 Recover three or four independent 64-channel routing boards (port, affine clock mod 11, and 5-level permutation per row) from aligned PNG and stereo WAV recordings of chained, mixed, inverse-transformed, and detached-media runs, then submit `program.json` for nine hidden deployments (27 binary checks). Unlike v0.2–v0.4.1, each model operates a real offline Python 3.11 Docker sandbox (1 CPU, 1 GiB RAM, NumPy, Pillow) with stdout and public calibration feedback. We locked the 24 held-out installations and both interaction protocols in [commit `f71aeea`](https://github.com/ErinYu/code-to-everything/commit/f71aeea414b6df464a5b89d3c90d002deb9cf9f3) before model sampling.
 
-| Configuration | Actions | Other (4) | Inverse pairs (8) | Detached media (12) | Pass@1 (24) | Python errors | Capped | Timed out (3600s) |
+| Configuration | Actions | Other (4) | Inverse pairs (8) | Detached media (12) | Pass@1 (24) | Python errors | Capped actions | Timed out (3,600 s) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | GPT-6.3 Astra | 2 | 2/4 | 3/8 | 6/12 | **11/24 (45.8%)** | 11 | 0 | 1 |
 | GPT-6.2 Astra | 2 | 1/4 | 0/8 | 2/12 | **3/24 (12.5%)** | 15 | 0 | 1 |
@@ -43,9 +45,24 @@ Recover three or four independent 64-channel routing boards (port, affine clock 
 | DeepSeek Flash | 2 | 1/4 | 0/8 | 0/12 | **1/24 (4.2%)** | 13 | 23 | 0 |
 | GPT-6.3 Astra (control) | 6 | 4/4 | 7/8 | 9/12 | **20/24 (83.3%)** | 6 | 0 | 0 |
 
-GPT-6.3 Astra passed **11/24 (45.8%)** in the primary two-action evaluation, inside the 30–50% target (11/23 = 47.8% excluding its single 3,600-second non-terminating script; 12/24 = 50.0% even under the hypothetical upper bound). In an independent six-action control on the same 24 installations, GPT-6.3 Astra reached **20/24 (83.3%)** with zero timeouts and lower median output tokens per episode (4,581 vs. 5,564), isolating interaction budget as a major lever alongside mechanism difficulty. Every submission passing public calibration across all 120 episodes also passed all 27 hidden checks (36/36).
+GPT-6.3 Astra passed **11/24 (45.8%)** with two Python actions. Excluding the one script still running at 3,600 seconds gives 11/23 (47.8%). Counting it as a pass gives 12/24 (50.0%). All three estimates fall inside the 30–50% target.
 
-Both DeepSeek configurations (high reasoning effort, 32,768 completion tokens; `deepseek-flash` mapped to V4.1-Flash-1214 at collection) hit the token ceiling on reasoning without emitting code in 23/24 episodes. Separate diagnostics show that stripping trailing DSML markup on `deepseek-flash` recovered 8/10 syntax-error scripts offline with 0 net additional passes, and doubling the final turn budget to 65,536 tokens on four shared truncated prompts still yielded 0/4 passes for both DeepSeek models (4/4 capped on V4 Pro; 2/4 capped on Flash).
+With six actions in fresh sessions, GPT-6.3 passed **20/24 (83.3%)** with zero timeouts. It kept all 11 passes and solved nine more devices. On eight of those nine, the two-action run had submitted no file. The target therefore describes the two-action protocol. In the original 120 episodes, 36/36 valid submissions that fit public calibration passed all hidden checks, compared with 0/3 that missed calibration.
+
+DeepSeek V4 Pro and Flash each exhausted 32,768 tokens without emitting code on **23 actions**. This affected **22/24 devices for Pro** and **23/24 for Flash** (V4.1-Flash-1214 at collection). Removing trailing markup fixed 8/10 Flash scripts without adding a pass. With a 65,536-token allowance, each model passed 0/4 selected final-turn probes.
+
+#### Later two-action comparison
+
+The [follow-up](data/v0.5/followup.json) fixed two more configurations before their first requests. Each ran once on the same 24 devices. The 48 new episodes are separate from the original study.
+
+| Configuration | Actions | Other (4) | Inverse pairs (8) | Detached media (12) | Pass@1 (24) | Files | Valid | Fit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Claude Haiku 4.5 | 2 | 0/4 | 0/8 | 0/12 | **0/24 (0.0%)** | 1 | 1 | 0 |
+| Gemini 3.8 Flash | 2 | 1/4 | 0/8 | 0/12 | **1/24 (4.2%)** | 5 | 5 | 1 |
+
+The file column counts nonempty submissions. A fit means a valid program matched public calibration. The Claude endpoint returned just `{}` on 3/24 second actions. Gemini reached its generation limit on 9/24 second actions. These [diagnostics](docs/harbor-v05.md#later-two-action-comparison) limit what the rates say about reasoning ability. Provider defaults and token accounting differ.
+
+The tables follow the original release convention of counting unresolved watchdog cases as failures. The frozen protocol left interruptions unscored. Excluding the one Gemini script still running after a 3,600-second replay gives **1/23 (4.3%)**.
 
 Run `make harbor-v05 harbor-v05-check v05-analysis` after setup.
 

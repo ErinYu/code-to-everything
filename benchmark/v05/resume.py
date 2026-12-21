@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from benchmark.v03.grade import verify
 from benchmark.v03.verifier import digest
 
+from . import followup
 from .agent import ACTIONS, EXTENDED, MODELS, action, episode, message, write
 from .build import PRIVATE
 from .report import fingerprint
@@ -60,7 +61,7 @@ def finalize_timeout(task, model, folder, limit, seconds):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--model", choices=MODELS, required=True)
+    p.add_argument("--model", choices=(*MODELS, *followup.MODELS), required=True)
     p.add_argument("--extended", action="store_true")
     p.add_argument("--seconds", type=int, required=True)
     p.add_argument("--workers", type=int, default=1)
@@ -78,6 +79,13 @@ def main():
     root = PRIVATE / "harbor"
     limit = EXTENDED if args.extended else ACTIONS
     folders = PRIVATE / ("extended" if args.extended else "models") / args.model
+    if args.model in followup.MODELS:
+        if json.loads(followup.LOCK.read_bytes()) != followup.commitment():
+            p.error("Follow-up commitment mismatch")
+        if args.finalize_verified_timeout:
+            p.error("Replay the saved follow-up action with the longer watchdog")
+        followup.tasks()
+        folders = followup.BASE / args.model
     tasks = {q["id"] for q in verify(root)}
     if not set(args.task) <= tasks or len(set(args.task)) != len(args.task):
         p.error("Unknown or duplicate task")

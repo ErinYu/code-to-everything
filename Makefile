@@ -12,7 +12,7 @@ TECTONIC_FLAGS ?= --only-cached
 .PHONY: harbor-v032 harbor-v032-check harbor-v032-controls preprint preprint-sources
 .PHONY: harbor-v04 harbor-v04-check harbor-v04-controls v04-analysis
 .PHONY: harbor-v041 harbor-v041-check harbor-v041-controls v041-analysis
-.PHONY: harbor-v05 harbor-v05-check v05-analysis
+.PHONY: harbor-v05 harbor-v05-check v05-analysis v05-supplement
 
 harbor-v05:
 	$(PY) -B -m benchmark.v05.package
@@ -26,6 +26,11 @@ v05-analysis:
 	$(PY) -B -m benchmark.v05.report
 	$(PY) -B -m benchmark.v05.diagnose
 	$(PY) -B -m benchmark.v05.budget
+	$(PY) -B -m benchmark.v05.followup
+	$(PY) -B -m paper.v05.analysis
+
+v05-supplement:
+	$(PY) -B -m paper.v05.supplement
 
 harbor-v041:
 	$(PY) -B -m benchmark.v041.build
